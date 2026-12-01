@@ -195,8 +195,8 @@
   .secrow .rm{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:13px;font-family:var(--font-ui);flex:none}
   .secrow .rm:hover{color:var(--red)}
   .sheet-actions{display:flex;gap:8px;margin-top:14px}
-  .sheet-actions .primary{flex:1;border:none;background:var(--green);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
-  .sheet-actions .ghost{flex:none;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:15px;padding:13px 18px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
+  .sheet-actions .primary,.set-actions .primary{flex:1;border:none;background:var(--green);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
+  .sheet-actions .ghost,.set-actions .ghost{flex:none;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:15px;padding:13px 18px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
   .help{font-size:12.5px;color:var(--ink-soft);margin:-2px 0 12px}
 
   /* Notas */
@@ -335,17 +335,17 @@
   .ev-card.done .ev-check svg{opacity:1}
   /* week / day time grid */
   .tg-scroll{max-height:64vh;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);margin-top:12px}
-  .tg-allday{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:46px 1fr;background:var(--surface);border-bottom:1px solid var(--line)}
+  .tg-allday{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:46px minmax(0,1fr);background:var(--surface);border-bottom:1px solid var(--line)}
   .tg-gutter{border-right:1px solid var(--line);font-size:10px;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 2px;line-height:1.15}
   .tg-acols{display:grid}
-  .tg-acol{border-right:1px solid var(--line);min-height:34px;padding:4px;display:flex;flex-direction:column;gap:3px}
+  .tg-acol{min-width:0;border-right:1px solid var(--line);min-height:34px;padding:4px;display:flex;flex-direction:column;gap:3px}
   .tg-acol:last-child{border-right:none}
   .tg-dayhd{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;margin-bottom:1px;cursor:pointer}
   .tg-dayhd .dn{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center}
   .tg-dayhd.today .dn{background:var(--green);color:#fff}
   .tg-allevent{font-size:10.5px;color:#fff;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .tg-allevent.done{opacity:.55;text-decoration:line-through}
-  .tg-grid{position:relative;display:grid;grid-template-columns:46px 1fr;min-height:1152px}
+  .tg-grid{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);min-height:1152px}
   .tg-hours{position:relative;border-right:1px solid var(--line)}
   .tg-hr{height:48px;box-sizing:border-box;padding:2px 6px 0 0;text-align:right;font-size:10.5px;color:var(--ink-soft)}
   .tg-area{position:relative}
@@ -476,9 +476,13 @@
   .fin-lr-right{text-align:right;white-space:nowrap}
   .fin-lr-val{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
   .fin-lr-act{display:flex;gap:6px;margin-top:5px;justify-content:flex-end}
+  .fin-lr-wrap{flex-wrap:wrap}
+  .fin-lr-actrow{flex-basis:100%;margin-top:0;padding-left:46px;justify-content:flex-start}
   .fin-lr-act button{background:none;border:1px solid var(--line-strong);border-radius:7px;font-size:11px;padding:3px 8px;color:var(--ink-soft);cursor:pointer;font-family:var(--font-ui)}
   .fin-lr-act button.pay{background:var(--green);color:#fff;border-color:var(--green)}
-  .fin-total-card{background:var(--green-ghost);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .fin-total-card{background:var(--green-ghost);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .fin-total-card .t-val{white-space:nowrap}
+  .fin-total-card .t-pct{font-size:13px;font-weight:600}
   .fin-total-card .t-lbl{font-size:12.5px;color:var(--green)}
   .fin-total-card .t-val{font-size:18px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
   .pos{color:var(--green)} .neg-t{color:var(--red)}
@@ -488,7 +492,7 @@
   .chart-month{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
   .chart-month button{background:var(--surface);border:1px solid var(--line);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}
   .chart-month button svg{width:16px;height:16px}
-  .chart-month .lbl{font-family:var(--font-display);font-size:15px;min-width:130px;text-align:center;text-transform:capitalize}
+  .chart-month .lbl{font-family:var(--font-display);font-size:15px;min-width:130px;text-align:center}
   .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
   .donut-legend{width:100%;display:flex;flex-direction:column;gap:5px;margin-top:4px}
   .dleg{display:flex;align-items:center;gap:8px;font-size:12.5px}
@@ -1473,7 +1477,7 @@ function renderTimeGrid(){
   else { const ws=new Date(d0); ws.setDate(d0.getDate()-d0.getDay()); for(let i=0;i<7;i++){ const dd=new Date(ws); dd.setDate(ws.getDate()+i); days.push(dd); } }
   const n=days.length, todayS=todayStr();
   // all-day band
-  let ah=`<div class="tg-gutter">dia<br>inteiro</div><div class="tg-acols" style="grid-template-columns:repeat(${n},1fr)">`;
+  let ah=`<div class="tg-gutter">dia<br>inteiro</div><div class="tg-acols" style="grid-template-columns:repeat(${n},minmax(0,1fr))">`;
   days.forEach(dd=>{
     const ds=dateStrOf(dd);
     const evs=eventsOnDate(ds).filter(e=>e.allDay);
@@ -1486,7 +1490,7 @@ function renderTimeGrid(){
   // hour grid
   let hours=""; for(let h=0;h<24;h++) hours+=`<div class="tg-hr">${String(h).padStart(2,"0")}:00</div>`;
   let lines=""; for(let h=0;h<24;h++) lines+=`<div class="tg-ln"></div>`;
-  let cols=`<div class="tg-cols" style="grid-template-columns:repeat(${n},1fr)">`;
+  let cols=`<div class="tg-cols" style="grid-template-columns:repeat(${n},minmax(0,1fr))">`;
   days.forEach(dd=>{
     const ds=dateStrOf(dd);
     const evs=eventsOnDate(ds).filter(e=>!e.allDay);
@@ -2660,6 +2664,7 @@ function renderCartoes(){
     </div>`;
   }).join("");
 }
+function pctBR(v){ return (v>=0?"+":"")+v.toFixed(1).replace(".",",")+"%"; }
 function shade(hex,amt){
   const n=parseInt(hex.replace("#",""),16); let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
   r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
@@ -2740,16 +2745,16 @@ function renderRecs(){
   html+=recs.map(r=>{
     const cat=catById(r.categoriaId), conta=finState.contas.find(c=>c.id===r.origemId);
     const venceLogo=(r.proximaData||"")<=endOfMonthStr() && r.ativo;
-    return `<div class="fin-listrow${r.ativo?"":" paused"}">
+    return `<div class="fin-listrow fin-lr-wrap${r.ativo?"":" paused"}">
       <div class="fin-lr-ic">${cat?cat.icone:"🔁"}</div>
       <div class="fin-lr-body"><div class="fin-lr-name">${esc(r.descricao)}${r.ativo?"":" (pausado)"}</div>
         <div class="fin-lr-sub">${freqLbl[r.frequencia]} · próxima ${finDateBR(r.proximaData)}${conta?" · "+esc(conta.nome):""}</div></div>
-      <div class="fin-lr-right"><div class="fin-lr-val ${r.tipo==="receita"?"pos":""}">${r.tipo==="receita"?"+":"-"}${formatBRL(r.valor,finHide)}</div>
-        <div class="fin-lr-act">
-          ${r.ativo?`<button class="pay" data-recpay="${r.id}">marcar pago</button>`:""}
-          <button data-recpause="${r.id}">${r.ativo?"pausar":"retomar"}</button>
-          <button data-recedit="${r.id}">editar</button>
-        </div></div>
+      <div class="fin-lr-right"><div class="fin-lr-val ${r.tipo==="receita"?"pos":""}">${r.tipo==="receita"?"+":"-"}${formatBRL(r.valor,finHide)}</div></div>
+      <div class="fin-lr-act fin-lr-actrow">
+        ${r.ativo?`<button class="pay" data-recpay="${r.id}">marcar pago</button>`:""}
+        <button data-recpause="${r.id}">${r.ativo?"pausar":"retomar"}</button>
+        <button data-recedit="${r.id}">editar</button>
+      </div>
     </div>`;
   }).join("");
   box.innerHTML=html;
@@ -2816,7 +2821,7 @@ function renderInvest(){
   if(!inv.length){ box.innerHTML=`<div class="empty">Nenhum investimento ainda.<br>Cadastre pra acompanhar rentabilidade e alocação.</div>`; return; }
   const apl=inv.reduce((a,i)=>a+(i.valorAplicado||0),0), atu=inv.reduce((a,i)=>a+(i.valorAtual||0),0), rent=atu-apl, pct=apl>0?(rent/apl*100):0;
   const h=finHide;
-  let html=`<div class="fin-total-card"><div><div class="t-lbl">Total investido (atual)</div><div class="t-val">${formatBRL(atu,h)}</div></div><div style="text-align:right"><div class="t-lbl">Rentabilidade</div><div class="t-val ${rent<0?"neg-t":""}">${rent>=0?"+":""}${formatBRL(rent,h)} (${pct>=0?"+":""}${pct.toFixed(1)}%)</div></div></div>`;
+  let html=`<div class="fin-total-card"><div><div class="t-lbl">Total investido (atual)</div><div class="t-val">${formatBRL(atu,h)}</div></div><div style="text-align:right"><div class="t-lbl">Rentabilidade</div><div class="t-val ${rent<0?"neg-t":""}">${rent>=0?"+":""}${formatBRL(rent,h)}</div><div class="t-pct ${rent<0?"neg-t":"pos"}">${pctBR(pct)}</div></div></div>`;
   // donut por classe
   const byClasse={};
   inv.forEach(i=>{ byClasse[i.classe]=(byClasse[i.classe]||0)+(i.valorAtual||0); });
@@ -2827,7 +2832,7 @@ function renderInvest(){
     return `<div class="fin-listrow" data-inv="${i.id}" style="cursor:pointer">
       <div class="fin-lr-ic">${CLASSE_ICON[i.classe]||"💼"}</div>
       <div class="fin-lr-body"><div class="fin-lr-name">${esc(i.nome)}</div><div class="fin-lr-sub">${CLASSE_LBL[i.classe]||""}${i.instituicao?" · "+esc(i.instituicao):""} · aplicado ${formatBRL(i.valorAplicado||0,h)}</div></div>
-      <div class="fin-lr-right"><div class="fin-lr-val">${formatBRL(i.valorAtual||0,h)}</div><div class="fin-lr-sub ${r<0?"neg-t":"pos"}">${r>=0?"+":""}${formatBRL(r,h)} (${p>=0?"+":""}${p.toFixed(1)}%)</div></div>
+      <div class="fin-lr-right"><div class="fin-lr-val">${formatBRL(i.valorAtual||0,h)}</div><div class="fin-lr-sub ${r<0?"neg-t":"pos"}">${r>=0?"+":""}${formatBRL(r,h)} (${pctBR(p)})</div></div>
     </div>`;
   }).join("");
   box.innerHTML=html;
@@ -2860,7 +2865,7 @@ $("invDelete").onclick=()=>{ if(!editingInv) return; finState.investimentos=finS
 let grafYM=null;
 function ymNow(){ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"); }
 function ymShift(ym,delta){ let p=ym.split("-").map(Number),y=p[0],m=p[1]-1+delta; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+"-"+String(m+1).padStart(2,"0"); }
-function ymLabel(ym){ let p=ym.split("-").map(Number); return new Date(p[0],p[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}); }
+function ymLabel(ym){ let p=ym.split("-").map(Number); return cap(new Date(p[0],p[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})); }
 function txInMonth(ym,tipo){ return finState.transacoes.filter(t=>t.tipo===tipo && (t.data||"").slice(0,7)===ym); }
 function polar(cx,cy,r,deg){ const a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
 function donutBlock(segs,total,centerSub,hide){

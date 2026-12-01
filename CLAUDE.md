@@ -1,0 +1,104 @@
+# órbita
+
+App pessoal e offline de organização do André: agenda, finanças, compras, notas e lembretes. Um único arquivo `index.html` (HTML + CSS + JS inline, sem dependências), dados no localStorage do aparelho, publicado como PWA pelo GitHub Pages a partir da branch `main`. Interface 100% em português brasileiro.
+
+**Este repositório é a única fonte da verdade.** Não edite cópias anexadas em conversas, arquivos antigos ou o que estiver em outra pasta. Se o André mandar um arquivo, compare com o `index.html` daqui antes de usar.
+
+## Regras invioláveis
+
+1. **Nunca use travessão (o caractere U+2014)** em nada: código, textos da interface, CLAUDE.md, README, mensagens de commit e respostas no chat. Use vírgula, parênteses, dois-pontos ou frases separadas. Hífen (-) é normal para matemática, negativos e notação técnica. O `npm test` reprova se achar um.
+2. **Dinheiro sempre em centavos inteiros** (R$ 1.300,00 = `130000`). Nunca float. `parseBRL` na entrada, `formatBRL` na exibição, percentuais com `pctBR` (vírgula decimal).
+3. **Totais são sempre derivados, nunca guardados.** Saldo, fatura, limite usado, comprometido, disponível, patrimônio e rentabilidade são calculados na hora de desenhar a tela. Só se guardam saldoInicial, valorAplicado, valorAtual e lançamentos (inclusive ajustes).
+4. **Arquivo único, sem dependências.** Nada de CDN, biblioteca ou framework no app. Gráficos em SVG escrito à mão. (O `package.json` existe só para os testes.)
+5. **Edite por trechos.** Substituições cirúrgicas no `index.html`, nunca reescrever o arquivo inteiro.
+6. **Nada vai para a `main` sem `npm test` passando e sem conferir as capturas.** Publicar na `main` é publicar no celular do André.
+
+## Fluxo de trabalho (toda mudança)
+
+1. `npm install` (só na primeira vez da sessão) e `npm test` para confirmar que a base está verde antes de mexer.
+2. Localize o trecho com grep (o arquivo tem ~3.000 linhas; não leia inteiro) e edite.
+3. Toda funcionalidade nova ou bug corrigido ganha verificação em `tests/` (no arquivo do módulo). Para um teste novo importante, quebre o app de propósito uma vez e confirme que ele falha.
+4. `npm test` precisa terminar em "Tudo passou".
+5. `npm run screens` gera capturas em `tests/screens-out/390` e `/360` e aponta rolagem horizontal, texto cortado e elementos vazando. Mesmo sem aviso, **olhe as imagens** das telas que você mudou, na largura de 360px. Testes de lógica não pegam layout.
+6. Atualize este CLAUDE.md no mesmo commit se a mudança alterar dados, regras, funcionalidades ou pendências.
+7. Commit em português, descrevendo o que muda para o André, e push na `main`. O GitHub Pages publica em cerca de 1 minuto.
+8. Responda ao André: o que mudou, resultado dos testes, o que conferiu nas capturas, e lembre que basta abrir o app com internet para atualizar.
+
+Endereço do app: https://abbhub.github.io/ORBITA/
+
+## Testes
+
+- `npm test` roda `tests/run.js`, que executa todos os `tests/NN-nome.test.js` em ordem. `npm test agenda` roda só os arquivos cujo nome contém "agenda".
+- Cada arquivo exporta `async (t, helpers) => { await t.ok("rótulo", () => condição) }`.
+- `helpers.boot()` sobe uma instância limpa do app no jsdom (com `url` https, sem isso não existe localStorage) e devolve atalhos: `$`, `q`, `qa`, `click` (lança erro se o elemento não existir), `input`, `change`, `ST()` (estado principal), `FIN()` (financeiro), `shown(id)`, `tab(grupo)`, `finPane(aba)`, `toastText()`, `addMercado`, `novaConta`, `novoLancamento`, `thisMonth(dia)`, `ymd(data)`.
+- Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
+- `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head.
+- Testes devem funcionar em qualquer data. Use datas do mês corrente (`thisMonth`) e evite depender do dia de hoje.
+
+## Arquitetura e dados
+
+Duas chaves no localStorage, dois estados independentes.
+
+**`orbita.v1`** (variável `state`; `save()` é chamado dentro de `renderAll()`):
+- `sections[]` {id, name, collapsed}: seções do mercado
+- `mercado[]` {id, name, qty, sectionId, done} e `varejo[]` {id, name, note, done}
+- `recorrentes[]` (de compras) {id, name, every, unit, lastDate}
+- `notas[]` {id, title, body, pinned, color, folderId, created, updated} e `folders[]` {id, name}
+- `categories[]` (agenda) {id, name, color, hidden}
+- `events[]` {id, title, categoryId, date, allDay, start, end, alertBase, repeat, alerts[3], notes, done, highlight}
+- `lembretes[]` {id, title, date, time, importance 1-5, alerts[3], notes, done}
+- `history{mercado[], varejo[]}`: autocomplete
+
+**`orbita_financeiro`** (variável `finState`; `finLoad()` / `finSave()`; o financeiro chama `renderFinanceiro()`, não `renderAll()`):
+- `contas[]` {id, nome, instituicao, tipo, origem, saldoInicial, cor, arquivada, criadoEm}
+- `cartoes[]` {id, nome, bandeira, contaPagamentoId, limite, diaFechamento, diaVencimento, cor, arquivado, criadoEm}
+- `transacoes[]` {id, tipo: receita|despesa|ajuste, valor, descricao, categoriaId, data, origemTipo: conta|cartao, origemId, status: realizada|prevista, recorrenteId, parcela: {atual, total, grupoId}}
+- `recorrentes[]` (financeiros) {id, descricao, valor, tipo, categoriaId, origemTipo, origemId, frequencia: mensal|semanal|anual, diaDoMes, diaDaSemana, ativo, proximaData, criadoEm}
+- `categorias[]` {id, nome, cor, icone (emoji), tipo}: 13 padrão, inclui "Ajuste de saldo"
+- `investimentos[]` {id, nome, classe, instituicao, valorAplicado, valorAtual, atualizadoEm, criadoEm}
+
+Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dateStrOf()`, `parse()`); `esc()` para escapar HTML; o `load()` migra estados antigos dando valor padrão a campos novos (todo campo novo precisa de migração lá). O backup (`buildBackupPayload`) exporta `{app:"orbita", formato:1, exportadoEm, dados:{principal, financeiro}}`; mudar a forma dos dados exige manter a importação de backups antigos funcionando.
+
+## Motor financeiro
+
+- Saldo da conta = saldoInicial + lançamentos realizados (receita soma, despesa subtrai, ajuste soma com sinal).
+- Ajuste manual ("o saldo real é X") cria um lançamento `ajuste` com a diferença, sem apagar histórico.
+- Comprometido = despesas previstas em conta até o fim do mês + parcelas de cartão cuja fatura vence até o fim do mês + recorrentes de despesa ativos com próxima data no período. Disponível = saldo total menos comprometido. Investimento não entra no disponível.
+- Cartão: `faturaComp(data, diaFechamento)` define a competência (compra depois do fechamento vai para o mês seguinte); `faturaVenc` dá o vencimento (se o dia de vencimento é menor que o de fechamento, vence no mês seguinte; dia limitado ao último do mês). Limite usado = soma das parcelas previstas do cartão.
+- Parcelamento: N lançamentos previstos em meses seguidos, valor dividido igual com o resto na parcela 1, mesmo `grupoId`. Excluir uma parcela exclui a compra inteira.
+- Pagar fatura: cria UMA despesa realizada na conta de pagamento (data = vencimento) e marca as parcelas daquela competência como realizadas.
+- Recorrente "marcar pago": lança a transação realizada e avança `proximaData`.
+- Excluir conta apaga em cascata cartões pagos por ela, recorrentes e todos os lançamentos ligados (com confirmação).
+
+## Funcionalidades por módulo
+
+- **Compras** (Mercado, Varejo, Recorrentes): seções com arrastar, recolher e autocomplete; seções vazias ou com tudo marcado descem para o fim. Anti-duplicado em toda a lista (sem diferença de acento ou maiúscula): adicionar algo que já existe desmarca o existente e avisa, nunca duplica. Categoria automática offline pelo dicionário `MERC_DICT` (vence a palavra-chave mais longa: "leite condensado" vai para Doces, não Proteína); opção "✨ Automático" no seletor; o que não reconhece vai para "Outros"; cria a seção se não existir (sinônimos em `MERC_ALIASES`). Tocar no item abre a edição (nome, quantidade, seção), sem permitir renomear para um nome que já existe.
+- **Notas**: composer, fixar, cores pastel, pastas (chips e arrastar), copiar com um toque, listas numeradas automáticas, busca por título e conteúdo sem diferença de acento.
+- **Agenda**: visões Mês, Semana e Dia (semana e dia no estilo Google, faixa de dia inteiro fixa, colunas com `minmax(0,1fr)` para não alargar, eventos sobrepostos lado a lado via `layoutColumns`); categorias gerenciáveis; destaque do dia por evento (`ev.highlight`, na cor da categoria; vários destaques viram pizza em conic-gradient); repetição; 3 alertas; seletor de hora 24h próprio (dois selects, passos de 5 min).
+- **Lembretes**: estilo iPhone, importância 1 a 5 com bandeira, data e hora opcionais, 3 alertas (alerta sem hora assume 12:00), concluídos recolhíveis, ordenar por data ou importância só na visualização (arrastar desliga a ordenação).
+- **Financeiro**: cabeçalho sempre visível (Disponibilidade real, Saldo total, Comprometido, olho que troca valores por ••••). Sub-abas: Resumo (contas e lançamentos), Cartões (visual de cartão, limite, fatura aberta, pagar; lançamento no "+" com origem conta ou cartão e parcelas), Recorrentes (marcar pago, pausar, total mensal de fixos), Gráficos (donuts de despesa e receita por categoria, barras de 6 meses, navegação por mês), Investir (rentabilidade em R$ e %, donut por classe).
+- **Transversal**: aviso (`toast`), confirmação antes de excluir conta, cartão e nota (`askConfirm`), botão X colocado automaticamente em todo `.scrim > .sheet` (sheets novos ganham X sozinhos), engrenagem na barra de abas abre Ajustes com Exportar e Importar dados.
+
+## Identidade visual
+
+Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407770` (--green, cor principal), laranja `#fb7e00` (--orange, destaque), vermelho `#c0492f`, tinta `#243029`. Georgia (--font-display) nos títulos, system-ui (--font-ui) no resto. Raio 14px, sombras suaves. Barra de abas embaixo (Agenda, Financeiro, Compras, Notas, Lembretes e engrenagem), modais em bottom sheet, chips e controles segmentados. Sem emoji na interface, exceto ícones das categorias financeiras e o "✨ Automático". Tudo novo segue esses tokens e precisa caber em 360px de largura.
+
+## PWA e publicação
+
+- Arquivos na raiz: `index.html`, `manifest.webmanifest`, `sw.js` e ícones (192, 512, 512 maskable, apple-touch, favicon 32).
+- `sw.js` é network-first no HTML e cache-first no resto. Mudou só o `index.html`: nada a fazer no sw. Mudou ícone ou manifest: troque `const CACHE = "orbita-vN"` para o número seguinte e atualize a lista de arquivos do cache se for o caso.
+- Os dados do André ficam no localStorage do domínio e sobrevivem a qualquer atualização.
+- O service worker só ativa em HTTPS; aberto como arquivo local o app funciona normal, sem cache offline.
+- O repositório é público (exigência do Pages gratuito). Nenhum dado pessoal vai para o código.
+
+## Pendências conhecidas
+
+1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Decidir com o André entre aviso local com app aberto e push de verdade.
+2. **Recorrente financeiro pago no cartão**: hoje recorrentes só debitam de conta.
+3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
+4. **Sub-abas do Financeiro** em telas estreitas: "Gráficos" e "Investir" ficam fora da tela até rolar para o lado, sem indicação visual de que há mais.
+5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
+
+## Como o André trabalha
+
+Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPhone. Quer saber limitações e trade-offs sem rodeio, e prefere que você aponte quando discorda.

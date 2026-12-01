@@ -1,0 +1,13 @@
+{
+  "name": "orbita",
+  "private": true,
+  "description": "órbita: app pessoal offline (PWA). Este package.json existe só para os testes; o app não tem dependências.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "screens": "node tests/screens.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.55.0"
+  }
+}

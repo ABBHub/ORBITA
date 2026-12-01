@@ -1,0 +1,42 @@
+/* Checagens estáticas: sintaxe, travessão proibido, PWA consistente. Não sobe o app. */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const EM_DASH = String.fromCharCode(0x2014); // escrito assim pra este arquivo não conter o caractere
+const IGNORAR = new Set(["node_modules", ".git", "screens-out"]);
+
+function arquivosDeTexto(dir, out = []) {
+  for (const nome of fs.readdirSync(dir)) {
+    if (IGNORAR.has(nome)) continue;
+    const p = path.join(dir, nome);
+    if (fs.statSync(p).isDirectory()) arquivosDeTexto(p, out);
+    else if (/\.(html|js|md|json|webmanifest|txt|css)$/.test(nome) && nome !== "package-lock.json") out.push(p);
+  }
+  return out;
+}
+
+module.exports = async (t, { ROOT, HTML }) => {
+  const scripts = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+
+  await t.ok("index.html tem exatamente 1 bloco <script>", () => scripts.length === 1);
+  await t.ok("sintaxe do JS do app é válida", () => { new vm.Script(scripts[0]); return true; });
+  await t.ok("sintaxe do sw.js é válida", () => { new vm.Script(fs.readFileSync(path.join(ROOT, "sw.js"), "utf-8")); return true; });
+
+  const comTravessao = arquivosDeTexto(ROOT).filter(p => fs.readFileSync(p, "utf-8").includes(EM_DASH));
+  await t.ok("nenhum travessão em nenhum arquivo" + (comTravessao.length ? " (achei em: " + comTravessao.map(p => path.relative(ROOT, p)).join(", ") + ")" : ""), () => comTravessao.length === 0);
+
+  await t.ok("app sem dependência externa (nenhum src/href http)", () => !/(src|href)=["']https?:/i.test(HTML));
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf-8"));
+  await t.ok("manifest: ícones referenciados existem", () => manifest.icons.every(i => fs.existsSync(path.join(ROOT, i.src))));
+  await t.ok("manifest: start_url e scope relativos", () => manifest.start_url === "./" && manifest.scope === "./");
+
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf-8");
+  const assets = [...sw.matchAll(/"\.\/([^"]*)"/g)].map(m => m[1]).filter(Boolean);
+  await t.ok("sw.js: todo arquivo do cache existe", () => assets.length > 0 && assets.every(a => fs.existsSync(path.join(ROOT, a))));
+  await t.ok("sw.js: HTML em network-first", () => /isDocument\(req\)/.test(sw) && /fetch\(req\)\.then/.test(sw));
+
+  const linksHead = [...HTML.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m => m[1]);
+  await t.ok("head: manifest e ícones linkados existem", () => linksHead.every(h => fs.existsSync(path.join(ROOT, h))));
+};
