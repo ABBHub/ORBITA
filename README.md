@@ -22,7 +22,7 @@ O app inteiro é o `index.html`. Os testes ficam em `tests/`:
 ```
 npm install
 npm test          # testes de lógica e checagens (sintaxe, travessão, PWA)
-npm run screens   # capturas de tela em 390px e 360px em tests/screens-out/
+npm run screens   # capturas de tela em 390px e 360px (e sub-abas em 320px) em tests/screens-out/
 ```
 
 Regras e arquitetura em [CLAUDE.md](CLAUDE.md).

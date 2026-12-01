@@ -20,11 +20,21 @@ App pessoal e offline de organização do André: agenda, finanças, compras, no
 3. Toda funcionalidade nova ou bug corrigido ganha verificação em `tests/` (no arquivo do módulo). Para um teste novo importante, quebre o app de propósito uma vez e confirme que ele falha.
 4. `npm test` precisa terminar em "Tudo passou".
 5. `npm run screens` gera capturas em `tests/screens-out/390` e `/360` e aponta rolagem horizontal, texto cortado e elementos vazando. Mesmo sem aviso, **olhe as imagens** das telas que você mudou, na largura de 360px. Testes de lógica não pegam layout.
-6. Atualize este CLAUDE.md no mesmo commit se a mudança alterar dados, regras, funcionalidades ou pendências.
+6. Atualize este CLAUDE.md no mesmo commit se a mudança alterar dados, regras, funcionalidades ou pendências, e acrescente uma linha no Registro de mudanças (fim do arquivo).
 7. Commit em português, descrevendo o que muda para o André, e push na `main`. O GitHub Pages publica em cerca de 1 minuto.
 8. Responda ao André: o que mudou, resultado dos testes, o que conferiu nas capturas, e lembre que basta abrir o app com internet para atualizar.
 
 Endereço do app: https://abbhub.github.io/ORBITA/
+
+## Memória do projeto
+
+Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a memória do órbita: o que não estiver aqui não existe na próxima conversa.
+
+- **Decisão tomada na conversa vai para cá no mesmo commit.** Escolha de comportamento, algo descartado, preferência de interface: registre na seção certa ou nas pendências. Decisão que ficou só no chat se perde.
+- **Pendências têm número fixo.** O André se refere a elas pelo número ("resolve a pendência 4"). Nunca renumere: ao resolver, mova para "Resolvidas" com a data e o mesmo número. Pendência nova usa o "Próximo número livre" e incrementa esse valor. O `00-estatico` reprova número repetido ou contador errado.
+- **O Registro de mudanças é o histórico visível.** O clone das sessões é raso (`git clone --depth 1`), então o `git log` local mostra só o último commit. Uma linha por publicação, mais recente primeiro. Para histórico completo: `git fetch --depth=1000 origin main`.
+- **Sem cópias fora do repositório.** Nada de memória do órbita em pasta local, documento do Projeto ou arquivo anexado: cópia fica velha e vira segunda fonte da verdade. A instrução do Projeto no claude.ai só aponta para cá.
+- **Este arquivo precisa continuar curto.** Ele é lido inteiro em toda conversa. Descreva regras e estado atual, não a história de como se chegou nele (isso é o Registro, uma linha por item).
 
 ## Testes
 
@@ -32,7 +42,9 @@ Endereço do app: https://abbhub.github.io/ORBITA/
 - Cada arquivo exporta `async (t, helpers) => { await t.ok("rótulo", () => condição) }`.
 - `helpers.boot()` sobe uma instância limpa do app no jsdom (com `url` https, sem isso não existe localStorage) e devolve atalhos: `$`, `q`, `qa`, `click` (lança erro se o elemento não existir), `input`, `change`, `ST()` (estado principal), `FIN()` (financeiro), `shown(id)`, `tab(grupo)`, `finPane(aba)`, `toastText()`, `addMercado`, `novaConta`, `novoLancamento`, `thisMonth(dia)`, `ymd(data)`.
 - Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
-- `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head.
+- `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head, numeração das pendências deste arquivo.
+- `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e confere as sub-abas do Financeiro em 320px (esmaecido na borda, aba tocada visível; captura em `tests/screens-out/320`).
+- O jsdom não calcula layout (`scrollWidth`, `offsetLeft` valem 0). Para testar lógica que depende de medida, simule com `Object.defineProperty` no elemento, como em `06-financeiro-base`.
 - Testes devem funcionar em qualquer data. Use datas do mês corrente (`thisMonth`) e evite depender do dia de hoje.
 
 ## Arquitetura e dados
@@ -76,7 +88,7 @@ Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dat
 - **Notas**: composer, fixar, cores pastel, pastas (chips e arrastar), copiar com um toque, listas numeradas automáticas, busca por título e conteúdo sem diferença de acento.
 - **Agenda**: visões Mês, Semana e Dia (semana e dia no estilo Google, faixa de dia inteiro fixa, colunas com `minmax(0,1fr)` para não alargar, eventos sobrepostos lado a lado via `layoutColumns`); categorias gerenciáveis; destaque do dia por evento (`ev.highlight`, na cor da categoria; vários destaques viram pizza em conic-gradient); repetição; 3 alertas; seletor de hora 24h próprio (dois selects, passos de 5 min).
 - **Lembretes**: estilo iPhone, importância 1 a 5 com bandeira, data e hora opcionais, 3 alertas (alerta sem hora assume 12:00), concluídos recolhíveis, ordenar por data ou importância só na visualização (arrastar desliga a ordenação).
-- **Financeiro**: cabeçalho sempre visível (Disponibilidade real, Saldo total, Comprometido, olho que troca valores por ••••). Sub-abas: Resumo (contas e lançamentos), Cartões (visual de cartão, limite, fatura aberta, pagar; lançamento no "+" com origem conta ou cartão e parcelas), Recorrentes (marcar pago, pausar, total mensal de fixos), Gráficos (donuts de despesa e receita por categoria, barras de 6 meses, navegação por mês), Investir (rentabilidade em R$ e %, donut por classe).
+- **Financeiro**: cabeçalho sempre visível (Disponibilidade real, Saldo total, Comprometido, olho que troca valores por ••••). Sub-abas num controle segmentado (`#fin-nav` dentro de `.fin-subnav-box`) que cabe inteiro a partir de ~345px; mais estreito que isso, rola e `finNavFit` esmaece a borda do lado onde há mais, e tocar numa aba a traz para a tela. Abas: Resumo (contas e lançamentos), Cartões (visual de cartão, limite, fatura aberta, pagar; lançamento no "+" com origem conta ou cartão e parcelas), Recorrentes (marcar pago, pausar, total mensal de fixos), Gráficos (donuts de despesa e receita por categoria, barras de 6 meses, navegação por mês), Investir (rentabilidade em R$ e %, donut por classe).
 - **Transversal**: aviso (`toast`), confirmação antes de excluir conta, cartão e nota (`askConfirm`), botão X colocado automaticamente em todo `.scrim > .sheet` (sheets novos ganham X sozinhos), engrenagem na barra de abas abre Ajustes com Exportar e Importar dados.
 
 ## Identidade visual
@@ -93,12 +105,26 @@ Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407
 
 ## Pendências conhecidas
 
+Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre: 6
+
+### Abertas
+
 1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Decidir com o André entre aviso local com app aberto e push de verdade.
 2. **Recorrente financeiro pago no cartão**: hoje recorrentes só debitam de conta.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
-4. **Sub-abas do Financeiro** em telas estreitas: "Gráficos" e "Investir" ficam fora da tela até rolar para o lado, sem indicação visual de que há mais.
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
+
+### Resolvidas
+
+4. **Sub-abas do Financeiro em telas estreitas** (resolvida em 2026-12-01): viraram controle segmentado que cabe inteiro a partir de ~345px (antes escondiam 97px de opções já em 390px); abaixo disso, esmaecido na borda e a aba tocada entra na tela.
 
 ## Como o André trabalha
 
 Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPhone. Quer saber limitações e trade-offs sem rodeio, e prefere que você aponte quando discorda.
+
+## Registro de mudanças
+
+Uma linha por publicação, mais recente primeiro.
+
+- 2026-12-01: sub-abas do Financeiro cabem inteiras na tela (pendência 4). CLAUDE.md ganha a seção Memória do projeto, pendências com número fixo checado no `00-estatico` e este registro.
+- 2026-12-01: testes automatizados (`npm test`, `npm run screens`), CLAUDE.md e correção de layout em telas estreitas.

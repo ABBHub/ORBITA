@@ -39,4 +39,14 @@ module.exports = async (t, { ROOT, HTML }) => {
 
   const linksHead = [...HTML.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m => m[1]);
   await t.ok("head: manifest e ícones linkados existem", () => linksHead.every(h => fs.existsSync(path.join(ROOT, h))));
+
+  // Memória do projeto: o André cita pendências pelo número, então número nunca se repete nem é reaproveitado
+  const claude = fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf-8");
+  const secao = titulo => { const i = claude.indexOf("\n## " + titulo); if (i < 0) return ""; const f = claude.indexOf("\n## ", i + 4); return claude.slice(i, f < 0 ? undefined : f); };
+  const pend = secao("Pendências");
+  const nums = [...pend.matchAll(/^(\d+)\. /gm)].map(m => +m[1]);
+  const livre = +((pend.match(/Próximo número livre: (\d+)/) || [])[1] || 0);
+  await t.ok("CLAUDE.md: pendências com número único (achei " + nums.join(",") + ")", () => nums.length > 0 && new Set(nums).size === nums.length);
+  await t.ok("CLAUDE.md: próximo número livre = maior pendência + 1", () => livre === Math.max(...nums) + 1);
+  await t.ok("CLAUDE.md: Registro de mudanças com ao menos uma linha datada", () => /^- \d{4}-\d{2}-\d{2}: /m.test(secao("Registro de mudanças")));
 };

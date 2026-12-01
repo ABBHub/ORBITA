@@ -45,4 +45,30 @@ module.exports = async (t, { boot }) => {
     $("txValor").value = "1"; click($("txSave"));
     return aberto && FIN().transacoes.some(x => x.valor === 100);
   });
+
+  /* Pendência 4: sub-abas em tela estreita. O jsdom não calcula layout, então as medidas são simuladas;
+     o layout real (cabe inteiro em 360px, esmaecido em 320px) é conferido pelo npm run screens. */
+  const nav = $("fin-nav");
+  const medir = (scroll, client, left) => {
+    Object.defineProperty(nav, "scrollWidth", { value: scroll, configurable: true });
+    Object.defineProperty(nav, "clientWidth", { value: client, configurable: true });
+    Object.defineProperty(nav, "scrollLeft", { value: left, configurable: true, writable: true });
+    h.w.finNavFit();
+  };
+  const cls = () => (nav.classList.contains("mais-esq") ? "E" : "") + (nav.classList.contains("mais-dir") ? "D" : "");
+  await t.ok("sub-abas: cinco opções num controle segmentado", () => h.qa("#fin-nav .fseg").length === 5 && nav.parentElement.classList.contains("fin-subnav-box"));
+  await t.ok("sub-abas cabendo: sem esmaecido", () => { medir(320, 320, 0); return cls() === ""; });
+  await t.ok("sub-abas sobrando à direita: esmaece só a direita", () => { medir(455, 288, 0); return cls() === "D"; });
+  await t.ok("sub-abas rolada até o fim: esmaece só a esquerda", () => { medir(455, 288, 167); return cls() === "E"; });
+  await t.ok("sub-abas no meio da rolagem: esmaece os dois lados", () => { medir(455, 288, 80); return cls() === "ED"; });
+  await t.ok("tocar numa sub-aba escondida rola até ela", () => {
+    medir(455, 288, 0);
+    const inv = q('#fin-nav .fseg[data-fseg="investir"]');
+    Object.defineProperty(inv, "offsetLeft", { value: 378, configurable: true });
+    Object.defineProperty(inv, "offsetWidth", { value: 77, configurable: true });
+    h.finPane("investir");
+    const ok = nav.scrollLeft === 378 + 77 - 288 + 30 && cls() === "E" && !$("pane-investir").hidden;
+    h.finPane("resumo");
+    return ok;
+  });
 };
