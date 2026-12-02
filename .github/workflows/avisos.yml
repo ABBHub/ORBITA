@@ -1,0 +1,30 @@
+name: Publica o servidor de avisos
+
+on:
+  push:
+    branches: [main]
+    paths: ["servidor/**", ".github/workflows/avisos.yml"]
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sem as chaves da Cloudflare nos secrets do repositório, não há o que publicar
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "Configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID em Settings > Secrets and variables > Actions."
+      - name: Cria o KV se ainda não existe e publica o Worker
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: servidor
+        run: |
+          set -e
+          achar() { npx --yes wrangler@4 kv namespace list | jq -r '[.[] | select(.title | test("orbita-avisos"))][0].id // empty'; }
+          ID=$(achar)
+          if [ -z "$ID" ]; then npx --yes wrangler@4 kv namespace create orbita-avisos; ID=$(achar); fi
+          test -n "$ID"
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+          npx --yes wrangler@4 deploy

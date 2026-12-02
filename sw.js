@@ -37,6 +37,8 @@ function isDocument(req) {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  // outros domínios (servidor de avisos) passam direto, sem cache
+  if (new URL(req.url).origin !== self.location.origin) return;
 
   // HTML / navegação: network-first (pega atualização sozinho), cai pro cache offline
   if (isDocument(req)) {
@@ -58,4 +60,39 @@ self.addEventListener("fetch", e => {
       return resp;
     }).catch(() => undefined))
   );
+});
+
+/* Notificações: o servidor de avisos manda um push vazio no minuto do aviso. O título e o texto
+   estão no IndexedDB "orbita-avisos", gravado pelo app. O iPhone exige mostrar uma notificação a cada push. */
+function abrirAvisos() {
+  return new Promise((ok, erro) => {
+    const r = indexedDB.open("orbita-avisos", 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains("alertas")) db.createObjectStore("alertas", { keyPath: "id" }); if (!db.objectStoreNames.contains("mostrados")) db.createObjectStore("mostrados", { keyPath: "id" }); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+  });
+}
+const tudo = st => new Promise((ok, erro) => { const r = st.getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => erro(r.error); });
+async function avisosDevidos(agora) {
+  const db = await abrirAvisos();
+  const tx = db.transaction(["alertas", "mostrados"], "readwrite");
+  const [alertas, mostrados] = await Promise.all([tudo(tx.objectStore("alertas")), tudo(tx.objectStore("mostrados"))]);
+  const ja = new Set(mostrados.map(m => m.id));
+  const devidos = alertas.filter(a => a.quando <= agora + 90000 && a.quando >= agora - 3 * 3600000 && !ja.has(a.id));
+  devidos.forEach(a => tx.objectStore("mostrados").put({ id: a.id, em: agora }));
+  mostrados.filter(m => m.em < agora - 3 * 86400000).forEach(m => tx.objectStore("mostrados").delete(m.id));
+  await new Promise(ok => { tx.oncomplete = ok; tx.onerror = ok; });
+  db.close();
+  return devidos;
+}
+self.addEventListener("push", e => {
+  e.waitUntil((async () => {
+    let lista = [];
+    try { lista = await avisosDevidos(Date.now()); } catch (_) {}
+    if (!lista.length) return self.registration.showNotification("órbita", { body: "Você tem um aviso. Toque para abrir o app.", tag: "orbita-aviso", icon: "icon-192.png" });
+    for (const a of lista) await self.registration.showNotification(a.titulo, { body: a.corpo, tag: a.id, icon: "icon-192.png" });
+  })());
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow("./")));
 });

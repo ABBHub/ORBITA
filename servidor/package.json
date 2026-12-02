@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Servidor de avisos do órbita (Cloudflare Worker). Publicado pelo workflow avisos.yml."
+}

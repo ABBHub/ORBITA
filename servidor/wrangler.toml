@@ -1,0 +1,13 @@
+# Servidor de avisos do órbita. Publicado pelo GitHub Actions (.github/workflows/avisos.yml).
+# O id do KV é preenchido pelo workflow na hora de publicar (o namespace é criado se ainda não existir).
+name = "orbita-avisos"
+main = "avisos.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_ID__"

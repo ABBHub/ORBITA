@@ -1187,6 +1187,13 @@
       <button class="ghost" id="btnUndoImport">Desfazer importação</button>
     </div>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+    <h4 class="set-h" style="margin-top:18px">Notificações</h4>
+    <p class="set-p" id="avisoStatus"></p>
+    <div class="set-actions" id="avisoAcoes">
+      <button class="primary" id="btnAvisoAtivar">Ativar notificações</button>
+      <button class="ghost" id="btnAvisoTeste">Enviar teste</button>
+      <button class="ghost" id="btnAvisoDesligar">Desativar</button>
+    </div>
   </div>
 </div>
 
@@ -1287,7 +1294,7 @@ let selectedDate=null, viewYear=0, viewMonth=0, calView="month", yearPickerOpen=
 let lemDragEl=null, lemDoneOpen=false, lemSort=null, catDragEl=null;
 const NOTE_COLORS=["none","yellow","green","pink","purple","blue","gray"];
 
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); falhaAoSalvar(false); }catch(e){ falhaAoSalvar(true); } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); falhaAoSalvar(false); }catch(e){ falhaAoSalvar(true); } if(typeof agendarSyncAvisos==="function") agendarSyncAvisos(); }
 /* Gravação que falha não pode passar em silêncio: avisa uma vez por sequência de falhas e a tela Hoje mostra o alerta até voltar a gravar */
 let _falhaSalvar=false;
 function falhaAoSalvar(falhou){
@@ -3373,7 +3380,102 @@ function abrirItem(k,id){
   e.stopPropagation(); abrirItem(el.dataset.k,el.dataset.id);
 }));
 $("busca").addEventListener("input",renderHoje);
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&currentGroup==="hoje") renderHoje(); });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; if(currentGroup==="hoje") renderHoje(); sincronizarAvisos(); });
+
+
+/* =============== NOTIFICAÇÕES (web push pelo servidor de avisos, pasta servidor/) ===============
+   O servidor recebe só {id, quando}. Título e texto ficam no IndexedDB "orbita-avisos", que o sw.js lê ao receber o push vazio. */
+const AVISOS_URL_PADRAO="";  // endereço do Worker (https://orbita-avisos.<subdominio>.workers.dev); pode ser trocado em orbita.meta.avisosUrl
+const AVISO_DIAS=30;
+const ALERTA_MIN={at:0,"5m":5,"10m":10,"30m":30,"1h":60,"2h":120,"5h":300,"1d":1440,"2d":2880,"1w":10080};
+function avisosUrl(){ return String(metaLoad().avisosUrl||AVISOS_URL_PADRAO).replace(/\/+$/,""); }
+function quandoDe(ds,hhmm){ const d=parse(ds), p=String(hhmm||"09:00").split(":").map(Number); d.setHours(p[0]||0,p[1]||0,0,0); return d.getTime(); }
+function textoAviso(min,inicioMs){
+  const d=new Date(inicioMs), hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(!min) return "Agora, às "+hora;
+  const antes=ALERT_OPTS.find(o=>ALERTA_MIN[o[0]]===min);
+  return (antes?antes[1].replace(" antes",""):min+" minutos")+" para começar, às "+hora+(min>=1440?" de "+finDateBR(dateStrOf(d)).slice(0,5):"");
+}
+/* Avisos dos próximos dias, a partir dos alertas de compromissos (com repetição) e lembretes pendentes */
+function alertasFuturos(agoraMs,dias){
+  const fim=agoraMs+(dias||AVISO_DIAS)*86400000, out=[], hoje=parse(dateStrOf(new Date(agoraMs)));
+  state.events.forEach(ev=>{
+    if(ev.done) return;
+    const alerts=(ev.alerts||[]).filter(a=>a&&a!=="none"&&ALERTA_MIN[a]!==undefined); if(!alerts.length) return;
+    for(let i=0;i<=(dias||AVISO_DIAS)+8;i++){
+      const d=new Date(hoje); d.setDate(d.getDate()+i);
+      if(!occursOn(ev,d)) continue;
+      const ds=dateStrOf(d), inicio=quandoDe(ds,ev.allDay?(ev.alertBase||"09:00"):(ev.start||"09:00"));
+      alerts.forEach((a,k)=>{ const q=inicio-ALERTA_MIN[a]*60000; if(q>agoraMs&&q<=fim) out.push({id:"e:"+ev.id+":"+ds+":"+k,quando:q,titulo:ev.title||"Compromisso",corpo:textoAviso(ALERTA_MIN[a],inicio)}); });
+    }
+  });
+  state.lembretes.forEach(l=>{
+    if(l.done||!l.date) return;
+    const inicio=quandoDe(l.date,l.time||"12:00");
+    (l.alerts||[]).forEach((a,k)=>{ if(!a||a==="none"||ALERTA_MIN[a]===undefined) return; const q=inicio-ALERTA_MIN[a]*60000; if(q>agoraMs&&q<=fim) out.push({id:"l:"+l.id+":"+k,quando:q,titulo:l.title||"Lembrete",corpo:"Lembrete · "+textoAviso(ALERTA_MIN[a],inicio)}); });
+  });
+  return out.sort((a,b)=>a.quando-b.quando).slice(0,400);
+}
+/* IndexedDB compartilhado com o service worker */
+function idbAvisos(){ return new Promise((ok,erro)=>{ if(!window.indexedDB) return erro(new Error("sem IndexedDB")); const r=indexedDB.open("orbita-avisos",1); r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("alertas")) db.createObjectStore("alertas",{keyPath:"id"}); if(!db.objectStoreNames.contains("mostrados")) db.createObjectStore("mostrados",{keyPath:"id"}); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>erro(r.error); }); }
+async function gravarAlertasLocais(lista){ const db=await idbAvisos(); await new Promise((ok,erro)=>{ const tx=db.transaction("alertas","readwrite"), st=tx.objectStore("alertas"); st.clear(); lista.forEach(a=>st.put(a)); tx.oncomplete=ok; tx.onerror=()=>erro(tx.error); }); db.close(); }
+async function postAvisos(rota,corpo){ const r=await fetch(avisosUrl()+rota,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)}); let j={}; try{ j=await r.json(); }catch(_){} return {status:r.status,j}; }
+let _syncAvisosT=null, _syncEmCurso=false;
+function agendarSyncAvisos(){ clearTimeout(_syncAvisosT); _syncAvisosT=setTimeout(()=>sincronizarAvisos(),2000); }
+async function sincronizarAvisos(forcar){
+  const av=metaLoad().avisos; if(!avisosUrl()||!av||!av.token||_syncEmCurso) return false;
+  _syncEmCurso=true;
+  try{
+    const lista=alertasFuturos(Date.now());
+    try{ await gravarAlertasLocais(lista); }catch(_){}
+    const envio=lista.map(a=>({id:a.id,quando:a.quando}));   // título e texto nunca saem do aparelho
+    const assinatura=envio.map(a=>a.id+"@"+a.quando).join("|");
+    if(!forcar&&assinatura===av.assinatura) return true;
+    const r=await postAvisos("/agenda",{token:av.token,alertas:envio});
+    if(r.status===401){ metaSet("avisos",null); renderAvisos(); return false; }
+    if(r.status>=200&&r.status<300){ metaSet("avisos",{...av,assinatura,ultimaSync:new Date().toISOString(),agendados:r.j.agendados}); renderAvisos(); return true; }
+    return false;
+  }catch(_){ return false; } finally{ _syncEmCurso=false; }
+}
+function appInstalado(){ try{ return window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches; }catch(_){ return false; } }
+function renderAvisos(){
+  const st=$("avisoStatus"); if(!st) return;
+  const av=metaLoad().avisos, mostra=(a,t,d)=>{ $("btnAvisoAtivar").style.display=a?"":"none"; $("btnAvisoTeste").style.display=t?"":"none"; $("btnAvisoDesligar").style.display=d?"":"none"; };
+  const temPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  if(!avisosUrl()){ st.textContent="O servidor de avisos ainda não foi configurado."; return mostra(false,false,false); }
+  if(!temPush){ st.textContent=/iPhone|iPad/.test(navigator.userAgent)&&!appInstalado()?"No iPhone, as notificações só funcionam com o órbita aberto pelo ícone na tela de início (Compartilhar > Adicionar à Tela de Início).":"Este navegador não recebe notificações."; return mostra(false,false,false); }
+  if(Notification.permission==="denied"){ st.textContent="As notificações estão bloqueadas para o órbita. Libere em Ajustes do iPhone > Notificações > órbita e volte aqui."; return mostra(false,false,false); }
+  if(av&&av.token){ st.textContent="Ativas neste aparelho."+(av.agendados!=null?` ${av.agendados} ${av.agendados===1?"aviso agendado":"avisos agendados"} para os próximos ${AVISO_DIAS} dias.`:"")+" Elas usam os alertas dos compromissos e dos lembretes."; return mostra(false,true,true); }
+  st.textContent="Receba no iPhone os alertas dos compromissos e dos lembretes, mesmo com o órbita fechado. O servidor só guarda os horários; o texto dos avisos fica neste aparelho.";
+  mostra(true,false,false);
+}
+const b64uBytes=s=>{ const p=s.replace(/-/g,"+").replace(/_/g,"/"), b=atob(p+"===".slice((p.length+3)%4)); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+$("btnAvisoAtivar").onclick=async()=>{
+  // a permissão precisa ser pedida direto no toque (exigência do iPhone)
+  let perm="default"; try{ perm=await Notification.requestPermission(); }catch(_){}
+  if(perm!=="granted"){ renderAvisos(); toast("Sem permissão, o órbita não consegue avisar."); return; }
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const k=await (await fetch(avisosUrl()+"/chave")).json();
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(k.chave)});
+    const r=await postAvisos("/registrar",{subscription:sub.toJSON()});
+    if(!r.j.token) throw new Error(r.j.erro||"sem token");
+    metaSet("avisos",{token:r.j.token,ativadoEm:new Date().toISOString()});
+    await sincronizarAvisos(true); renderAvisos(); toast("Notificações ativadas.");
+  }catch(e){ renderAvisos(); toast("Não consegui ativar agora. Confira a internet e tente de novo."); }
+};
+$("btnAvisoTeste").onclick=async()=>{
+  const av=metaLoad().avisos; if(!av) return;
+  try{ await gravarAlertasLocais([...alertasFuturos(Date.now()),{id:"teste:"+Date.now(),quando:Date.now(),titulo:"Teste do órbita",corpo:"As notificações estão funcionando."}]); }catch(_){}
+  try{ const r=await postAvisos("/teste",{token:av.token}); toast(r.j.ok?"Teste enviado. O aviso chega em alguns segundos.":"O servidor não conseguiu enviar o teste."); if(r.status===401){ metaSet("avisos",null); renderAvisos(); } }
+  catch(_){ toast("Sem conexão com o servidor de avisos."); }
+};
+$("btnAvisoDesligar").onclick=()=>askConfirm("Desativar as notificações neste aparelho? Os alertas continuam salvos nos compromissos e lembretes.","Desativar",async()=>{
+  const av=metaLoad().avisos;
+  try{ if(av) await postAvisos("/desligar",{token:av.token}); }catch(_){}
+  try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(_){}
+  metaSet("avisos",null); renderAvisos(); toast("Notificações desativadas.");
+});
 
 /* =============== AJUSTES: estado do backup =============== */
 function antesImport(){ try{ const c=JSON.parse(localStorage.getItem(ANTES_IMP_KEY)); return (c&&c.principal&&c.financeiro)?c:null; }catch(_){ return null; } }
@@ -3448,7 +3550,7 @@ $("miDelete").onclick=()=>{ if(!editingMItem) return; state.mercado=state.mercad
 $("n-search").addEventListener("input",()=>renderNotas());
 
 /* ---------- ajustes + backup (exportar/importar) ---------- */
-$("open-settings").onclick=()=>{ renderAjustes(); $("setScrim").classList.add("show"); };
+$("open-settings").onclick=()=>{ renderAjustes(); renderAvisos(); $("setScrim").classList.add("show"); };
 $("setScrim").addEventListener("click",e=>{ if(e.target.id==="setScrim") $("setScrim").classList.remove("show"); });
 function buildBackupPayload(){ save(); finSave(); return { app:"orbita", formato:1, exportadoEm:new Date().toISOString(), dados:{ principal:state, financeiro:finState } }; }
 $("btnExport").onclick=()=>{
@@ -3490,6 +3592,7 @@ buildTimePicker("evStartTp","evStart"); buildTimePicker("evEndTp","evEnd"); buil
 renderFinanceiro();
 renderAll();
 applyView();
+setTimeout(()=>sincronizarAvisos(),1500);
 
 /* PWA: registra o service worker (offline). Falha em silêncio quando aberto via file:// */
 if("serviceWorker" in navigator){

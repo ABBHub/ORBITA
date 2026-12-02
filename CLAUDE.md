@@ -44,6 +44,7 @@ Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a
 - Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
 - `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head, numeração das pendências deste arquivo.
 - `npm run auditoria` mede acessibilidade nas telas reais (390px, dados de `tests/exemplo.js`, os mesmos das capturas): contraste WCAG (4,5:1, ou 3:1 no texto grande), área de toque (falha abaixo de 24px, aviso abaixo de 44px), campo com fonte abaixo de 16px (o iPhone dá zoom), botão sem nome e campo sem rótulo. Falsos positivos conhecidos: fundo em degradê (cartão de crédito, dia com destaque no calendário). Rode ao mexer em cor, tamanho de controle ou campo.
+- `10-avisos-servidor` roda o Worker aqui com KV e serviço de push falsos (VAPID conferido com WebCrypto); `11-avisos-app` cobre `alertasFuturos`, o que vai para o servidor (nunca título) e a seção de Ajustes.
 - `01-boot` reprova campo sem rótulo e botão de ícone sem `aria-label`. `00-estatico` reprova cor da paleta sem versão com 4,5:1 contra texto branco em `CAT_COLORS_TEXTO`.
 - `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e em 320px confere a barra de abas (nada cortado) e as sub-abas do Financeiro (esmaecido na borda, aba tocada visível); capturas em `tests/screens-out/320`.
 - `00-estatico` também reprova id repetido no HTML (`$(id)` pegaria o elemento errado sem erro).
@@ -54,7 +55,8 @@ Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a
 
 Duas chaves de dados no localStorage, dois estados independentes, mais duas de apoio que não entram no backup:
 
-- `orbita.meta` {ultimoBackup (ISO), backupAdiadoAte (YYYY-MM-DD)}: `metaLoad()` / `metaSet()`.
+- `orbita.meta` {ultimoBackup (ISO), backupAdiadoAte (YYYY-MM-DD), avisosUrl (opcional, troca o servidor), avisos {token, assinatura, agendados, ultimaSync}}: `metaLoad()` / `metaSet()`.
+- IndexedDB `orbita-avisos` (stores `alertas` e `mostrados`): texto dos avisos dos próximos 30 dias, lido pelo `sw.js` quando chega o push.
 - `orbita.antesImport` {em, principal, financeiro}: cópia dos dados gravada antes de cada importação, para "Desfazer importação" em Ajustes. Some sozinha depois de 30 dias.
 
 **`orbita.v1`** (variável `state`; `save()` é chamado dentro de `renderAll()`):
@@ -78,6 +80,14 @@ Duas chaves de dados no localStorage, dois estados independentes, mais duas de a
 Migração do financeiro em `finMigra(o)` (chamada pelo `finLoad`): orcamento 0, origemTipo conta, e reconhece pagamentos de fatura antigos pela descrição "Fatura " + nome do cartão na conta de pagamento.
 
 Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dateStrOf()`, `parse()`); `esc()` para escapar HTML; o `load()` migra estados antigos dando valor padrão a campos novos (todo campo novo precisa de migração lá). O backup (`buildBackupPayload`) exporta `{app:"orbita", formato:1, exportadoEm, dados:{principal, financeiro}}`; mudar a forma dos dados exige manter a importação de backups antigos funcionando.
+
+## Notificações (servidor de avisos)
+
+- O padrão web não agenda notificação local; no iPhone só existe web push (app na tela de início, permissão pedida num toque). Por isso há um servidor nosso: `servidor/avisos.js`, um Cloudflare Worker com KV (chave `estado`) e cron a cada minuto. Rotas: `GET /chave` (chave pública VAPID, gerada no próprio Worker na primeira chamada; a privada nunca sai do KV), `POST /registrar` (inscrição de push, só de serviços conhecidos, até 5 aparelhos), `/agenda`, `/teste`, `/desligar` (todas com o token do aparelho). CORS só para abbhub.github.io.
+- **Privacidade:** o servidor recebe só `{id, quando}`. O push vai vazio; o `sw.js` lê título e texto no IndexedDB e mostra uma notificação por aviso devido (se não achar nada, mostra uma genérica, porque o iPhone exige notificação a cada push). Toque na notificação abre o app.
+- App: `alertasFuturos(agora)` gera os avisos dos próximos 30 dias (compromissos com repetição e lembretes pendentes; lembrete sem hora = 12:00; concluído não avisa); `sincronizarAvisos()` roda 2 s depois de cada `save()`, ao abrir e ao voltar para o app, e só manda de novo se a lista mudou. Endereço do Worker em `AVISOS_URL_PADRAO` (ou `orbita.meta.avisosUrl`). Ajustes > Notificações: ativar, enviar teste, desativar, e explica quando o iPhone não permite (fora da tela de início, permissão negada).
+- Publicação: `.github/workflows/avisos.yml` roda no push que mexe em `servidor/`, cria o KV se não existir e publica com `wrangler@4`. Precisa dos secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório; sem eles o workflow só avisa. Validar localmente com `npx wrangler@4 deploy --dry-run` dentro de `servidor/`.
+- Limite conhecido: se o app ficar mais de 30 dias sem abrir, avisos de compromissos que repetem param até a próxima abertura. Risco não testado em aparelho: push sem conteúdo no iPhone; se não chegar, cifrar um conteúdo mínimo (RFC 8291).
 
 ## Motor financeiro
 
@@ -112,6 +122,7 @@ Regras de acessibilidade (medidas pelo `npm run auditoria`): texto com contraste
 ## PWA e publicação
 
 - Arquivos na raiz: `index.html`, `manifest.webmanifest`, `sw.js` e ícones (192, 512, 512 maskable, apple-touch, favicon 32).
+- `sw.js` ignora requisições de outros domínios (servidor de avisos passa direto, sem cache) e trata `push` e `notificationclick`.
 - `sw.js` é network-first no HTML e cache-first no resto. Mudou só o `index.html`: nada a fazer no sw. Mudou ícone ou manifest: troque `const CACHE = "orbita-vN"` para o número seguinte e atualize a lista de arquivos do cache se for o caso.
 - Os dados do André ficam no localStorage do domínio e sobrevivem a qualquer atualização.
 - O service worker só ativa em HTTPS; aberto como arquivo local o app funciona normal, sem cache offline.
@@ -123,10 +134,10 @@ Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre:
 
 ### Abertas
 
-1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André descartou por ora a exportação para o Calendário (.ics) e pediu para ligar as notificações (criou um alerta de teste). Fatos: o padrão web não tem notificação agendada local; no iPhone, só web push, com o app na tela de início e permissão pedida num toque. Opções levadas a ele: (a) web push com um servidor pequeno nosso (Cloudflare Workers grátis com cron, notificação sai do próprio órbita, exige conta e manutenção); (b) ntfy.sh (sem servidor nosso: o órbita agenda o aviso no ntfy com o cabeçalho de horário e o aviso chega pelo app ntfy; o texto passa pelo servidor público do ntfy; conferir se dá para cancelar aviso agendado ao editar ou excluir); (c) aviso só com o app aberto (quase inútil no iPhone). Aguardando a escolha.
+1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André escolheu web push com servidor próprio na Cloudflare (descartou ntfy e .ics). Código pronto (ver seção Notificações). Falta: ele criar a conta na Cloudflare (subdomínio workers.dev neutro), gerar o token de API (modelo "Edit Cloudflare Workers") e cadastrar `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` nos secrets do repositório; depois rodar o workflow, preencher `AVISOS_URL_PADRAO` e testar em Ajustes > Notificações > Enviar teste. Fecha quando o teste chegar no iPhone.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
-7. **Redesenho geral** (aberta em 2026-12-02): o André quer melhorar ainda mais o design, mesmo que fuja da linha atual. Mudança grande: levar direções com prévia (capturas de antes e depois) e esperar a escolha antes de aplicar no app inteiro.
+7. **Redesenho geral** (aberta em 2026-12-02): o André quer melhorar ainda mais o design, mesmo que fuja da linha atual, e escolheu a direção "O dia como cenário" (fundo e tons acompanham a hora do dia, com paleta de noite; o caminho do sol em todas as abas). Mudança grande: mostrar prévia (antes e depois) e esperar aprovação antes de aplicar no app inteiro; a paleta de noite precisa passar no `npm run auditoria`.
 
 ### Resolvidas
 
@@ -142,6 +153,7 @@ Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPho
 
 Uma linha por publicação, mais recente primeiro.
 
+- 2026-12-02: notificações por web push com servidor próprio (Cloudflare Worker em `servidor/`, publicação pelo GitHub Actions); o servidor guarda só horários, o texto fica no iPhone. Falta a conta na Cloudflare para ligar.
 - 2026-12-02: caminho do sol com marcos no nascer e no pôr e pontinhos dos crepúsculos abaixo do horizonte; compromisso novo já vem com alerta "No horário". Pendências 1 (opções de notificação) e 7 (redesenho geral) aguardando escolha do André.
 - 2026-12-02: a órbita do Hoje virou o caminho do sol: horizonte, nascer e pôr calculados pela data e pelo fuso, faixa de luz com brilho, sol com halo de dia e discreto à noite, compromissos no caminho.
 - 2026-12-02: pendência 6: cores de categoria e de conta num tom mais fechado só atrás de texto branco (calendário, eventos, conta, cartão); caixa da fatura no cartão escurecida. A regra "O que depende de você" vale só para o órbita (o André disse não para estender às outras conversas).
