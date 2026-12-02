@@ -22,7 +22,7 @@ App pessoal e offline de organização do André: tela Hoje, agenda, finanças, 
 5. `npm run screens` gera capturas em `tests/screens-out/390` e `/360` e aponta rolagem horizontal, texto cortado e elementos vazando. Mesmo sem aviso, **olhe as imagens** das telas que você mudou, na largura de 360px. Testes de lógica não pegam layout.
 6. Atualize este CLAUDE.md no mesmo commit se a mudança alterar dados, regras, funcionalidades ou pendências, e acrescente uma linha no Registro de mudanças (fim do arquivo).
 7. Commit em português, descrevendo o que muda para o André, e push na `main`. O GitHub Pages publica em cerca de 1 minuto.
-8. Responda ao André: o que mudou, resultado dos testes, o que conferiu nas capturas, e lembre que basta abrir o app com internet para atualizar.
+8. Responda ao André: o que mudou, resultado dos testes, o que conferiu nas capturas, e lembre que basta abrir o app com internet para atualizar. Toda resposta termina com o segmento **"O que depende de você"**: lista de ações com o que ele precisa decidir e o que só ele pode fazer (testar no iPhone, aprovar, escolher entre opções). Se não houver nada, diga isso em uma linha.
 
 Endereço do app: https://abbhub.github.io/ORBITA/
 
@@ -43,6 +43,8 @@ Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a
 - `helpers.boot()` sobe uma instância limpa do app no jsdom (com `url` https, sem isso não existe localStorage) e devolve atalhos: `$`, `q`, `qa`, `click` (lança erro se o elemento não existir), `input`, `change`, `ST()` (estado principal), `FIN()` (financeiro), `shown(id)`, `tab(grupo)`, `finPane(aba)`, `toastText()`, `addMercado`, `novaConta`, `novoLancamento`, `thisMonth(dia)`, `ymd(data)`.
 - Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
 - `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head, numeração das pendências deste arquivo.
+- `npm run auditoria` mede acessibilidade nas telas reais (390px, dados de `tests/exemplo.js`, os mesmos das capturas): contraste WCAG (4,5:1, ou 3:1 no texto grande), área de toque (falha abaixo de 24px, aviso abaixo de 44px), campo com fonte abaixo de 16px (o iPhone dá zoom), botão sem nome e campo sem rótulo. Falsos positivos conhecidos: fundo em degradê (cartão de crédito, dia com destaque no calendário). Rode ao mexer em cor, tamanho de controle ou campo.
+- `01-boot` reprova campo sem rótulo e botão de ícone sem `aria-label`.
 - `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e em 320px confere a barra de abas (nada cortado) e as sub-abas do Financeiro (esmaecido na borda, aba tocada visível); capturas em `tests/screens-out/320`.
 - `00-estatico` também reprova id repetido no HTML (`$(id)` pegaria o elemento errado sem erro).
 - O jsdom não calcula layout (`scrollWidth`, `offsetLeft` valem 0). Para testar lógica que depende de medida, simule com `Object.defineProperty` no elemento, como em `06-financeiro-base`.
@@ -91,7 +93,7 @@ Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dat
 
 ## Funcionalidades por módulo
 
-- **Hoje** (primeira aba, abre por padrão): data por extenso, busca no app inteiro e cartões: aviso de dados (falha ao salvar ou backup atrasado), agenda do dia, lembretes de hoje e atrasados (concluir com Desfazer), "A pagar em 7 dias" (faturas, recorrentes de despesa e despesas previstas em conta, atrasados incluídos), orçamento a partir de 80% e contagem de compras. Tocar num item abre o sheet dele por cima do Hoje; "abrir" leva para a aba. Redesenha em `renderAll`, `renderFinanceiro` e ao voltar para o app (`visibilitychange`).
+- **Hoje** (primeira aba, abre por padrão): dia da semana, data em Georgia grande e a órbita do dia (`desenhaOrbita`: meia-elipse da 0h às 24h, trecho vivido em verde, ponto laranja no agora, compromissos com hora na cor da categoria, `aria-label` com o resumo; redesenha a cada minuto e vira o dia sozinho), busca no app inteiro e cartões: aviso de dados (falha ao salvar ou backup atrasado), agenda do dia, lembretes de hoje e atrasados (concluir com Desfazer), "A pagar em 7 dias" (faturas, recorrentes de despesa e despesas previstas em conta, atrasados incluídos), orçamento a partir de 80% e contagem de compras. Tocar num item abre o sheet dele por cima do Hoje; "abrir" leva para a aba. Redesenha em `renderAll`, `renderFinanceiro` e ao voltar para o app (`visibilitychange`).
 - **Busca** (no Hoje, a partir de 2 caracteres, sem acento/maiúscula via `mercNorm`): notas, agenda, lembretes, compras (mercado, varejo, recorrentes), lançamentos e financeiro (contas, cartões, recorrentes, investimentos). Até 6 por grupo. `abrirItem(k,id)` abre o item.
 - **Compras** (Mercado, Varejo, Recorrentes): seções com arrastar, recolher e autocomplete; seções vazias ou com tudo marcado descem para o fim. Anti-duplicado em toda a lista (sem diferença de acento ou maiúscula): adicionar algo que já existe desmarca o existente e avisa, nunca duplica. Categoria automática offline pelo dicionário `MERC_DICT` (vence a palavra-chave mais longa: "leite condensado" vai para Doces, não Proteína); opção "✨ Automático" no seletor; o que não reconhece vai para "Outros"; cria a seção se não existir (sinônimos em `MERC_ALIASES`). Tocar no item abre a edição (nome, quantidade, seção), sem permitir renomear para um nome que já existe.
 - **Notas**: excluir sai na hora e o aviso oferece Desfazer por 6 s (`excluirNota`, volta na mesma posição); composer, fixar, cores pastel, pastas (chips e arrastar), copiar com um toque, listas numeradas automáticas, busca por título e conteúdo sem diferença de acento.
@@ -103,7 +105,9 @@ Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dat
 
 ## Identidade visual
 
-Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407770` (--green, cor principal), laranja `#fb7e00` (--orange, destaque), vermelho `#c0492f`, tinta `#243029`. Georgia (--font-display) nos títulos, system-ui (--font-ui) no resto. Raio 14px, sombras suaves. Barra de abas embaixo (Hoje, Agenda, Financeiro, Compras, Notas, Lembretes e engrenagem; abaixo de 340px a fonte cai para 10px), modais em bottom sheet, chips e controles segmentados. Sem emoji na interface, exceto ícones das categorias financeiras e o "✨ Automático". Tudo novo segue esses tokens e precisa caber em 360px de largura.
+Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407770` (--green, cor principal), laranja `#fb7e00` (--orange, destaque), vermelho `#c0492f`, tinta `#243029`, cinza secundário `#5f6d63` (--ink-soft). Tons de texto: `--orange-ink #a85400` (com `--orange-bg`), `--green-deep #305c56` (texto verde sobre `--green-ghost`), `--amber-ink`. Escala de tipo: `--fs-xs` 12, `--fs-sm` 13,5, `--fs-md` 15, `--fs-lg` 17 (títulos de bloco), `--fs-xl` 22, `--fs-hero` 30 (data do Hoje). Georgia (--font-display) nos títulos, system-ui (--font-ui) no resto. Raio 14px, sombras suaves. Cabeçalho: "órbita." em todas as abas; o slogan só aparece no Hoje (`body[data-grupo]`, marcado no `applyView`).
+
+Regras de acessibilidade (medidas pelo `npm run auditoria`): texto com contraste de pelo menos 4,5:1, então laranja e verde puros só em fundo, ícone e destaque, e para texto use os tons `-ink`/`-deep`; controle com pelo menos 24px de lado e, se o desenho for menor, área de toque ampliada por `::after`; campo com fonte de 16px ou mais; todo campo com rótulo (`label` ou `aria-label`) e todo botão de ícone com `aria-label`; foco visível por `:focus-visible`. Cuidado com nomes de classe genéricos: `.add` é a barra de adicionar e já vazou margem para `.chip.add`. Barra de abas embaixo (Hoje, Agenda, Financeiro, Compras, Notas, Lembretes e engrenagem; abaixo de 340px a fonte cai para 10px), modais em bottom sheet, chips e controles segmentados. Sem emoji na interface, exceto ícones das categorias financeiras e o "✨ Automático". Tudo novo segue esses tokens e precisa caber em 360px de largura.
 
 ## PWA e publicação
 
@@ -115,13 +119,14 @@ Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407
 
 ## Pendências conhecidas
 
-Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre: 6
+Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre: 7
 
 ### Abertas
 
 1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André descartou por ora a exportação para o Calendário (.ics): quer testar outras possibilidades e decidir com calma. Levar opções com prós e contras antes de implementar.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
+6. **Cores de categoria e de conta com texto branco por cima** (aberta em 2026-12-02): rosa fica em 3,5:1 e azul em 4,0:1 (mínimo 4,5:1) no destaque do calendário, no evento de dia inteiro e na bolinha da conta. Decidir com o André entre escurecer a paleta `CAT_COLORS` (muda o tom das categorias) ou trocar o texto por tinta escura nesses pontos. Os dias de outros meses no calendário ficaram em 3:1 de propósito (desbotados, mas legíveis).
 
 ### Resolvidas
 
@@ -130,12 +135,13 @@ Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre:
 
 ## Como o André trabalha
 
-Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPhone. Quer saber limitações e trade-offs sem rodeio, e prefere que você aponte quando discorda.
+Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPhone. Quer saber limitações e trade-offs sem rodeio, e prefere que você aponte quando discorda. Toda resposta termina com o segmento "O que depende de você" (decisões e ações dele), pedido em 2026-12-02.
 
 ## Registro de mudanças
 
 Uma linha por publicação, mais recente primeiro.
 
+- 2026-12-02: repaginação mantendo a identidade (hero do Hoje com a órbita do dia, cabeçalho compacto fora do Hoje, escala de tipo) e acessibilidade: auditoria nova (`npm run auditoria`) caiu de 81 para 12 falhas (as que sobram são falso positivo de degradê ou a pendência 6). Fim do zoom do iPhone nos seletores, botões e caixas de marcar com área de toque, contraste do cinza e dos textos laranja/verde, rótulos em todos os campos. Corrigidos: chip "+ Pasta" esticando a linha das pastas e campos dos sheets com larguras diferentes. Respostas passam a terminar com "O que depende de você".
 - 2026-12-02: tela Hoje (primeira aba) com busca no app inteiro, orçamento por categoria, recorrente no cartão (pendência 2), proteção dos dados (aviso de falha ao salvar, lembrete de backup, cópia e Desfazer na importação, armazenamento persistente) e Desfazer ao excluir nota. Corrigidos: pagamento de fatura contado duas vezes nos gráficos e id repetido que trocava o título do sheet de recorrente.
 - 2026-12-01: sub-abas do Financeiro cabem inteiras na tela (pendência 4). CLAUDE.md ganha a seção Memória do projeto, pendências com número fixo checado no `00-estatico` e este registro.
 - 2026-12-01: testes automatizados (`npm test`, `npm run screens`), CLAUDE.md e correção de layout em telas estreitas.

@@ -17,7 +17,7 @@
 <style>
   :root{
     --ink:#243029;
-    --ink-soft:#6f7d72;
+    --ink-soft:#5f6d63;
     --bg:#fbf5e9;
     --bg-warm:#ffab5e;
     --surface:#ffffff;
@@ -29,6 +29,11 @@
     --amber:#bd8210;
     --amber-bg:#fff0cb;
     --orange:#fb7e00;
+    --orange-ink:#a85400;
+    --orange-bg:#fff1e0;
+    --green-deep:#305c56;
+    --amber-ink:#8a5d07;
+    --fs-xs:12px;--fs-sm:13.5px;--fs-md:15px;--fs-lg:17px;--fs-xl:22px;--fs-hero:30px;
     --teal:#79b4b0;
     --teal-text:#3f8e89;
     --red:#c0492f;
@@ -52,6 +57,8 @@
 
   /* Header */
   header.top{padding:22px 0 10px}
+  body:not([data-grupo="hoje"]) header.top{padding:18px 0 4px}
+  body:not([data-grupo="hoje"]) .tag{display:none}
   .mark{font-family:var(--font-display);font-size:30px;letter-spacing:-.5px;color:var(--ink);line-height:1}
   .mark .dot{color:var(--orange)}
   .tag{font-size:12.5px;color:var(--ink-soft);margin-top:4px;letter-spacing:.2px}
@@ -93,7 +100,7 @@
   select.field{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236f7d72' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
   .btn-add{
     flex:none;border:none;background:var(--green);color:#fff;font-weight:600;font-size:15px;
-    padding:0 18px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)
+    padding:0 18px;min-height:40px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)
   }
   .btn-add:active{background:var(--green-bright)}
 
@@ -109,7 +116,7 @@
   .sec-head .grip{flex:none;color:var(--line-strong);line-height:0;cursor:grab}
   .sec-head .grip svg{width:16px;height:16px}
   .sec-name{font-family:var(--font-display);font-size:14px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1.2px;display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-  .sec-name .n{font-family:var(--font-ui);font-size:11px;background:var(--green-ghost);color:var(--green);padding:1px 7px;border-radius:20px;letter-spacing:0}
+  .sec-name .n{font-family:var(--font-ui);font-size:11px;background:var(--green-ghost);color:var(--green-deep);padding:1px 7px;border-radius:20px;letter-spacing:0}
   .sec-chev{flex:none;color:var(--ink-soft);line-height:0;transition:transform .18s ease}
   .sec-block.collapsed .sec-chev{transform:rotate(-90deg)}
   .sec-chev svg{width:18px;height:18px}
@@ -123,7 +130,7 @@
   li.item .grip{flex:none;color:var(--line-strong);line-height:0;cursor:grab}
   li.item .grip svg{width:15px;height:15px}
   .check{
-    flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line-strong);
+    flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line-strong);
     background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s ease
   }
   .check svg{width:13px;height:13px;color:#fff;opacity:0}
@@ -154,7 +161,7 @@
   .rec .rname{font-size:16px;font-weight:600}
   .rec .rmeta{font-size:13px;color:var(--ink-soft);margin-top:2px}
   .rec .rstatus{font-size:13px;font-weight:600;margin-top:4px;color:var(--teal-text)}
-  li.rec.soon .rstatus{color:var(--amber)}
+  li.rec.soon .rstatus{color:var(--amber-ink)}
   li.rec.over .rstatus{color:var(--red)}
   .rec .ractions{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
   .rec .got{border:none;background:var(--green);color:#fff;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;font-family:var(--font-ui)}
@@ -203,7 +210,7 @@
   .note-compose{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
   .note-compose .ntitle-in{width:100%;border:none;font-size:16px;font-weight:700;font-family:var(--font-ui);color:var(--ink);padding:2px 0;background:transparent}
   .note-compose .ntitle-in:focus{outline:none}
-  .note-compose .nbody-in{width:100%;border:none;resize:none;font-size:15px;font-family:var(--font-ui);color:var(--ink);padding:4px 0 2px;background:transparent;line-height:1.5;min-height:50px}
+  .note-compose .nbody-in{width:100%;border:none;resize:none;font-size:16px;font-family:var(--font-ui);color:var(--ink);padding:4px 0 2px;background:transparent;line-height:1.5;min-height:50px}
   .note-compose .nbody-in:focus{outline:none}
   .note-compose .crow{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
   .notes-grid{display:flex;flex-direction:column;gap:10px;margin-top:4px}
@@ -220,9 +227,9 @@
   .note-top{display:flex;align-items:flex-start;gap:6px}
   .note-top .nt{flex:1;min-width:0;font-size:16px;font-weight:700;word-break:break-word;padding-top:1px}
   .note-top .nt.untitled{color:var(--ink-soft);font-weight:600;font-style:italic}
-  .note-pin,.note-more{flex:none;background:none;border:none;cursor:pointer;color:var(--line-strong);padding:3px;line-height:0;border-radius:7px}
+  .note-pin,.note-more{flex:none;background:none;border:none;cursor:pointer;color:#87928a;padding:6px;margin:-3px;line-height:0;border-radius:8px}
   .note-pin:hover,.note-more:hover{color:var(--ink-soft)}
-  .note-card.pinned .note-pin{color:var(--amber)}
+  .note-card.pinned .note-pin{color:var(--amber-ink)}
   .note-pin svg{width:17px;height:17px}
   .note-more svg{width:18px;height:18px}
   .note-bd{font-size:15px;color:var(--ink);line-height:1.5;white-space:pre-wrap;word-break:break-word;margin-top:5px}
@@ -244,16 +251,16 @@
   .sw.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink-soft)}
   .panel-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .panel-row label{font-size:12.5px;color:var(--ink-soft);flex:none}
-  .panel-row select{flex:1;border:1px solid var(--line-strong);border-radius:9px;padding:8px 10px;font-size:14px;font-family:var(--font-ui);background:#fff;color:var(--ink)}
+  .panel-row select{flex:1;border:1px solid var(--line-strong);border-radius:9px;padding:8px 10px;font-size:16px;font-family:var(--font-ui);background:#fff;color:var(--ink)}
   .note-del-btn{background:none;border:none;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);padding:8px 0 2px}
   /* folder chips */
-  .folders{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .folders{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:16px 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .folders::-webkit-scrollbar{display:none}
   .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;font-family:var(--font-ui);white-space:nowrap;box-shadow:var(--shadow)}
   .chip.active{background:var(--green);color:#fff;border-color:var(--green)}
-  .chip .cnt{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
+  .chip .cnt{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums}
   .chip.dragover{border-color:var(--green);box-shadow:0 0 0 2px var(--green-ghost)}
-  .chip.add{color:var(--green);border-style:dashed;box-shadow:none}
+  .chip.add{color:var(--green-deep);border-style:dashed;box-shadow:none;margin:0} /* .add também é a barra de adicionar: zera a margem herdada */
   .chip svg{width:14px;height:14px}
 
   /* Agenda / calendário */
@@ -278,7 +285,7 @@
   .cal-weeks .cal-cell:nth-last-child(-n+7){border-bottom:none}
   .cal-cell.out{background:rgba(0,0,0,.022)}
   .cal-cell .dnum{font-size:13px;color:var(--ink);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:1}
-  .cal-cell.out .dnum{color:var(--line-strong)}
+  .cal-cell.out .dnum{color:#9a8f7c}
   .cal-cell.today .dnum{background:var(--green);color:#fff;font-weight:700}
   .cal-cell.sel .dnum{box-shadow:0 0 0 2px var(--green)}
   .cal-cell.today.sel .dnum{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--green)}
@@ -297,12 +304,14 @@
   .ev-time b{display:block;color:var(--ink);font-weight:600}
   /* event/category sheet bits */
   .chkrow{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--ink);margin:12px 0;cursor:pointer}
-  .chkrow input{width:18px;height:18px;accent-color:var(--green)}
+  .chkrow{min-height:44px;margin:4px 0}
+  .chkrow input{width:22px;height:22px;accent-color:var(--green);flex:none}
   .blk-label{display:block;font-size:12.5px;color:var(--ink-soft);margin:13px 0 6px}
   #evTimes{align-items:center;margin-bottom:4px}
   #evTimes span{font-size:14px;color:var(--ink-soft);flex:none}
   .alerts-block select{margin-bottom:6px;width:100%}
   .sheet .field+.field{margin-top:0}
+  .sheet>input.field,.sheet>textarea.field{display:block;width:100%}
   .cat-row{padding:11px 0;border-top:1px solid var(--line)}
   .cat-row:first-child{border-top:none}
   .cat-row[draggable="true"]{cursor:grab}
@@ -329,7 +338,7 @@
   /* event done */
   .ev-card.done .ev-title{text-decoration:line-through;color:var(--ink-soft)}
   .ev-card.done{opacity:.7}
-  .ev-check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:center;transition:all .15s ease}
+  .ev-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:center;transition:all .15s ease}
   .ev-check svg{width:13px;height:13px;color:#fff;opacity:0}
   .ev-card.done .ev-check{background:var(--green);border-color:var(--green)}
   .ev-card.done .ev-check svg{opacity:1}
@@ -368,7 +377,7 @@
   li.lem{display:flex;align-items:flex-start;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;box-shadow:var(--shadow)}
   li.lem.dragging{opacity:.45}
   li.lem[draggable="true"]{cursor:grab}
-  .lem-check{flex:none;width:23px;height:23px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s ease}
+  .lem-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s ease}
   .lem-check svg{width:14px;height:14px;color:#fff;opacity:0}
   li.lem.done-it .lem-check{background:var(--green);border-color:var(--green)}
   li.lem.done-it .lem-check svg{opacity:1}
@@ -381,12 +390,13 @@
   .lem-done-head{display:flex;align-items:center;gap:8px;margin:20px 2px 4px;cursor:pointer;color:var(--ink-soft);font-size:13px;font-weight:600;user-select:none}
   .lem-done-head .chev{line-height:0;transition:transform .18s ease}
   .lem-done-head.open .chev{transform:rotate(90deg)}
-  .lem-grip{flex:none;color:var(--line-strong);line-height:0;cursor:grab;margin-top:2px}
+  .lem-grip{flex:none;color:var(--ink-soft);opacity:.55;line-height:0;cursor:grab;margin:-4px -2px 0 -6px;padding:6px 4px;min-width:24px;min-height:26px;display:flex;align-items:center;justify-content:center}
   .lem-grip svg{width:15px;height:15px}
   /* priority picker */
   .prio-pick{display:flex;gap:7px}
   .prio-pick button{flex:1;border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:10px 0;font-family:var(--font-ui);font-size:15px;font-weight:700;color:var(--ink-soft);cursor:pointer}
-  .prio-pick button.sel{color:#fff;border-color:transparent}
+  .prio-pick button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px}
+  .prio-pick button.sel{color:var(--ink);background:#fff}
 
   /* icon buttons */
   .note-actions button svg{width:17px;height:17px;display:block}
@@ -415,12 +425,12 @@
   .fin-dispo-val{font-family:var(--font-display);font-size:30px;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
   .fin-dispo-val.neg{color:#ffd7d2}
   .fin-sub{display:flex;gap:10px;margin-top:14px}
-  .fin-sub>div{flex:1;background:rgba(255,255,255,.13);border-radius:11px;padding:9px 11px}
-  .fin-sub span{display:block;font-size:11.5px;opacity:.9}
+  .fin-sub>div{flex:1;background:rgba(0,0,0,.16);border-radius:11px;padding:9px 11px}
+  .fin-sub span{display:block;font-size:12px}
   .fin-sub b{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600}
   .fin-block{margin-top:18px}
   .fin-block-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .fin-block-head h3{font-family:var(--font-display);font-size:16px;color:var(--ink);font-weight:400}
+  .fin-block-head h3{font-family:var(--font-display);font-size:var(--fs-lg);color:var(--ink);font-weight:400;margin:0}
   .fin-accs{display:flex;flex-direction:column;gap:8px}
   .fin-acc{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);cursor:pointer}
   .fin-acc-dot{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
@@ -439,7 +449,7 @@
   .fin-lanc-val.inc{color:var(--green)}
   .fin-lanc-val.exp{color:var(--red)}
   .fin-lanc-val.adj{color:var(--ink-soft)}
-  .badge-prev{font-size:10.5px;font-weight:700;color:var(--orange);border:1px solid var(--orange);border-radius:6px;padding:1px 5px}
+  .badge-prev{font-size:11px;font-weight:700;color:var(--orange-ink);background:var(--orange-bg);border-radius:6px;padding:1px 6px}
   .fin-row-line{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--ink)}
   .fin-row-line b{font-variant-numeric:tabular-nums}
   /* sub-nav: controle segmentado que cabe inteiro a partir de ~345px; mais estreito, rola com esmaecido na borda (finNavFit) */
@@ -483,14 +493,15 @@
   .fin-lr-act{display:flex;gap:6px;margin-top:5px;justify-content:flex-end}
   .fin-lr-wrap{flex-wrap:wrap}
   .fin-lr-actrow{flex-basis:100%;margin-top:0;padding-left:46px;justify-content:flex-start}
-  .fin-lr-act button{background:none;border:1px solid var(--line-strong);border-radius:7px;font-size:11px;padding:3px 8px;color:var(--ink-soft);cursor:pointer;font-family:var(--font-ui)}
+  .fin-lr-act button{background:none;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;min-height:32px;padding:4px 11px;color:var(--ink-soft);cursor:pointer;font-family:var(--font-ui)}
   .fin-lr-act button.pay{background:var(--green);color:#fff;border-color:var(--green)}
   .fin-total-card{background:var(--green-ghost);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .fin-total-card .t-val{white-space:nowrap}
   .fin-total-card .t-pct{font-size:13px;font-weight:600}
-  .fin-total-card .t-lbl{font-size:12.5px;color:var(--green)}
-  .fin-total-card .t-val{font-size:18px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+  .fin-total-card .t-lbl{font-size:12.5px;color:var(--green-deep)}
+  .fin-total-card .t-val{font-size:18px;font-weight:700;color:var(--green-deep);font-variant-numeric:tabular-nums}
   .pos{color:var(--green)} .neg-t{color:var(--red)}
+  .fin-total-card .pos{color:var(--green-deep)}
   /* charts */
   .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;margin-bottom:14px}
   .chart-card h4{font-family:var(--font-display);font-size:15px;color:var(--ink);font-weight:400;margin-bottom:4px}
@@ -516,6 +527,7 @@
   .sheet-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;border:none;background:var(--bg);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
   .sheet-x svg{width:15px;height:15px}
   .nsearch-row{margin:2px 0 10px}
+  .nsearch-row .field{display:block;width:100%}
   .set-h{font-family:var(--font-display);font-weight:400;font-size:15px;color:var(--ink);margin:8px 0 2px}
   .set-p{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:4px 0 12px}
   .set-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -525,15 +537,32 @@
   .toast.com-acao.show{pointer-events:auto}
   .toast-act{flex:none;background:none;border:none;color:#ffc27a;font-weight:700;font-size:13.5px;font-family:var(--font-ui);padding:4px 2px;cursor:pointer}
 
-  /* Hoje */
-  .hj-data{font-family:var(--font-display);font-size:22px;color:var(--ink);margin:2px 2px 12px}
+  /* foco visível no teclado (computador) e toque sem o realce cinza do iOS */
+  body{-webkit-tap-highlight-color:transparent}
+  :where(button,a,[role=button],[data-k],[data-act],summary):focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
+  /* área de toque de 44px nos controles pequenos, sem mudar o desenho */
+  .check,.ev-check,.lem-check,.hj-check,.note-pin,.note-more,.fin-lr-act button,.hj-link{position:relative}
+  .check::after,.ev-check::after,.lem-check::after,.hj-check::after,.note-pin::after,.note-more::after{content:"";position:absolute;inset:-9px}
+  .fin-lr-act button::after,.hj-link::after{content:"";position:absolute;inset:-6px -2px}
+
+  /* Hoje: o dia em órbita (o único elemento ousado; o resto fica quieto) */
+  .hj-hero{margin:2px 0 14px}
+  .hj-sem{font-size:var(--fs-md);color:var(--ink-soft);margin:0 2px}
+  .hj-data{font-family:var(--font-display);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.4px;color:var(--ink);margin:2px 2px 0}
+  .hj-orbita{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}
+  .hj-orbita .trilha{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:2 5;stroke-linecap:round}
+  .hj-orbita .feito{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round}
+  .hj-orbita .agora{fill:var(--orange);stroke:var(--bg);stroke-width:3}
+  .hj-orbita .ev{stroke:var(--bg);stroke-width:2}
+  .hj-orbita text{font-family:var(--font-ui);font-size:11px;fill:var(--ink-soft)}
+  .hj-orbita .hora{font-size:12px;font-weight:600;fill:var(--ink)}
   .hj-busca{display:block;width:100%;box-sizing:border-box;margin-bottom:14px}
   .hj-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
   .hj-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-  .hj-head h3{font-family:var(--font-display);font-size:16px;font-weight:400;color:var(--ink);margin:0;padding:0}
+  .hj-head h3{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:400;color:var(--ink);margin:0;padding:0}
   .hj-head .count{font-family:var(--font-ui);font-size:12px;color:var(--ink-soft);margin-left:4px}
-  .hj-link{flex:none;background:none;border:none;color:var(--green);font-size:12.5px;font-weight:600;font-family:var(--font-ui);cursor:pointer;padding:4px 0}
-  .hj-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;min-width:0}
+  .hj-link{flex:none;background:none;border:none;color:var(--green-deep);font-size:13px;font-weight:600;font-family:var(--font-ui);cursor:pointer;min-height:36px;padding:6px 2px 6px 10px}
+  .hj-row{display:flex;align-items:center;gap:10px;padding:9px 0;min-height:48px;border-top:1px solid var(--line);cursor:pointer;min-width:0}
   .hj-list>.hj-row:first-child{border-top:none}
   .hj-dot{flex:none;width:9px;height:9px;border-radius:50%}
   .hj-ic{flex:none;width:22px;text-align:center;font-size:15px}
@@ -542,7 +571,7 @@
   .hj-sub{font-size:12px;color:var(--ink-soft);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hj-side{flex:none;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right}
   .hj-row.feito .hj-tit{text-decoration:line-through;color:var(--ink-soft)}
-  .hj-check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);background:none;cursor:pointer;padding:0}
+  .hj-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:none;cursor:pointer;padding:0}
   .hj-vazio{font-size:13.5px;color:var(--ink-soft);padding:4px 0 2px}
   .hj-mais{font-size:12px;color:var(--ink-soft);padding:6px 0 0}
   .hj-atraso{color:var(--red);font-weight:600}
@@ -550,7 +579,7 @@
   .hj-aviso.erro{border-color:#e9b5a8;background:#fdf1ee}
   .hj-aviso p{font-size:13.5px;color:var(--ink);line-height:1.45;margin:2px 0 10px}
   .hj-acts{display:flex;gap:8px;flex-wrap:wrap}
-  .hj-acts button{border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)}
+  .hj-acts button{border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:14px;min-height:42px;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)}
   .hj-acts button.pri{background:var(--green);border-color:var(--green);color:#fff}
 
   /* orçamento por categoria */
@@ -559,7 +588,7 @@
   .orc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
   .orc-nm{color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .orc-vl{flex:none;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:12.5px}
-  .orc-vl.alto{color:var(--orange)}
+  .orc-vl.alto{color:var(--orange-ink)}
   .orc-vl.estourou{color:var(--red);font-weight:600}
   .orc-bar{height:7px;border-radius:4px;background:var(--bg);margin-top:6px;overflow:hidden}
   .orc-bar i{display:block;height:100%;border-radius:4px}
@@ -573,7 +602,7 @@
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-grupo="hoje">
 
 <div class="wrap">
   <header class="top">
@@ -603,8 +632,12 @@
 <!-- HOJE: resumo do dia e busca no app inteiro -->
 <section class="view show" id="view-hoje">
   <div class="wrap">
-    <div class="hj-data" id="hojeData"></div>
-    <input class="field hj-busca" id="busca" type="search" placeholder="Buscar em tudo..." autocomplete="off" spellcheck="false">
+    <div class="hj-hero">
+      <div class="hj-sem" id="hojeSem"></div>
+      <div class="hj-data" id="hojeData"></div>
+      <svg class="hj-orbita" id="hojeOrbita" viewBox="0 0 320 82" role="img" aria-label="O dia em órbita"></svg>
+    </div>
+    <input class="field hj-busca" id="busca" aria-label="Buscar em tudo" type="search" placeholder="Buscar em tudo..." autocomplete="off" spellcheck="false">
     <div id="buscaRes" hidden></div>
     <div id="hojeCards"></div>
   </div>
@@ -615,11 +648,11 @@
   <div class="wrap">
     <div class="add">
       <div class="line1">
-        <input class="field" id="m-name" placeholder="O que comprar no mercado?" list="m-history" autocomplete="off">
-        <input class="field qty" id="m-qty" placeholder="qtd" autocomplete="off">
+        <input class="field" id="m-name" aria-label="Item do mercado" placeholder="O que comprar no mercado?" list="m-history" autocomplete="off">
+        <input class="field qty" id="m-qty" aria-label="Quantidade" placeholder="qtd" autocomplete="off">
       </div>
       <div class="line2">
-        <select class="field" id="m-sec"></select>
+        <select class="field" id="m-sec" aria-label="Seção do mercado"></select>
         <button class="btn-add" id="m-add">Adicionar</button>
       </div>
       <datalist id="m-history"></datalist>
@@ -640,10 +673,10 @@
   <div class="wrap">
     <div class="add">
       <div class="line1">
-        <input class="field" id="v-name" placeholder="O que comprar no varejo?" list="v-history" autocomplete="off">
+        <input class="field" id="v-name" aria-label="Item do varejo" placeholder="O que comprar no varejo?" list="v-history" autocomplete="off">
       </div>
       <div class="line2">
-        <input class="field" id="v-note" placeholder="Nota ou link (opcional)" autocomplete="off">
+        <input class="field" id="v-note" aria-label="Nota ou link do item" placeholder="Nota ou link (opcional)" autocomplete="off">
         <button class="btn-add" id="v-add">Adicionar</button>
       </div>
       <datalist id="v-history"></datalist>
@@ -661,12 +694,12 @@
   <div class="wrap">
     <div class="add">
       <div class="line1">
-        <input class="field" id="r-name" placeholder="O que você repõe? (ex: lâmina de barbear)" autocomplete="off">
+        <input class="field" id="r-name" aria-label="Item que você repõe" placeholder="O que você repõe? (ex: lâmina de barbear)" autocomplete="off">
       </div>
       <div class="line2">
         <span style="font-size:14px;color:var(--ink-soft);align-self:center">a cada</span>
-        <input class="field qty" id="r-every" type="number" min="1" value="6" style="width:64px">
-        <select class="field" id="r-unit" style="width:120px">
+        <input class="field qty" id="r-every" aria-label="Repor a cada" type="number" min="1" value="6" style="width:64px">
+        <select class="field" id="r-unit" aria-label="Unidade de tempo" style="width:120px">
           <option value="dias">dias</option>
           <option value="semanas">semanas</option>
           <option value="meses" selected>meses</option>
@@ -773,7 +806,7 @@
 <section class="view" id="view-lembretes">
   <div class="wrap">
     <div class="note-compose" style="display:flex;gap:8px;align-items:center;padding:10px 12px">
-      <input class="field" id="lem-name" placeholder="Novo lembrete" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="border:none;background:transparent;padding:6px 2px">
+      <input class="field" id="lem-name" aria-label="Novo lembrete" placeholder="Novo lembrete" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="border:none;background:transparent;padding:6px 2px">
       <button class="btn-add" id="lem-add" style="flex:none">Adicionar</button>
     </div>
     <div class="toolbar">
@@ -794,11 +827,11 @@
   <div class="wrap">
     <div class="folders" id="n-folders"></div>
     <div class="note-compose">
-      <input class="ntitle-in" id="n-title" placeholder="Título (opcional)" autocomplete="off" spellcheck="true" autocapitalize="sentences">
-      <textarea class="nbody-in" id="n-body" placeholder="Escreva uma ideia, um lembrete, qualquer coisa que não pode escapar..." spellcheck="true" autocapitalize="sentences"></textarea>
+      <input class="ntitle-in" id="n-title" aria-label="Título da nota" placeholder="Título (opcional)" autocomplete="off" spellcheck="true" autocapitalize="sentences">
+      <textarea class="nbody-in" id="n-body" aria-label="Texto da nota" placeholder="Escreva uma ideia, um lembrete, qualquer coisa que não pode escapar..." spellcheck="true" autocapitalize="sentences"></textarea>
       <div class="crow"><button class="btn-add" id="n-add">Salvar nota</button></div>
     </div>
-    <div class="nsearch-row"><input class="field" id="n-search" type="search" placeholder="Buscar nas notas..." autocomplete="off"></div>
+    <div class="nsearch-row"><input class="field" id="n-search" aria-label="Buscar nas notas" type="search" placeholder="Buscar nas notas..." autocomplete="off"></div>
     <div class="toolbar">
       <span class="count" id="n-count"></span>
     </div>
@@ -855,7 +888,7 @@
     <div class="help">Renomeie tocando no nome. Ao excluir uma seção com itens, eles vão pra primeira da lista.</div>
     <div id="secList"></div>
     <div class="row" style="margin-top:10px">
-      <input id="secNew" class="field" placeholder="Nova seção" autocomplete="off">
+      <input id="secNew" aria-label="Nova seção" class="field" placeholder="Nova seção" autocomplete="off">
       <button class="btn-add" id="secAddBtn">Criar</button>
     </div>
     <div class="sheet-actions">
@@ -868,15 +901,15 @@
 <div class="scrim" id="recScrim">
   <div class="sheet">
     <h3 id="recSheetTitle">Editar item</h3>
-    <div class="row"><input id="recEName" class="field" placeholder="Nome"></div>
+    <div class="row"><input id="recEName" aria-label="Nome" class="field" placeholder="Nome"></div>
     <div class="row">
       <span style="font-size:14px;color:var(--ink-soft);align-self:center;flex:none">a cada</span>
-      <input id="recEEvery" class="field" type="number" min="1" style="flex:none;width:70px">
-      <select id="recEUnit" class="field"><option value="dias">dias</option><option value="semanas">semanas</option><option value="meses">meses</option></select>
+      <input id="recEEvery" aria-label="Repor a cada" class="field" type="number" min="1" style="flex:none;width:70px">
+      <select id="recEUnit" aria-label="Unidade de tempo" class="field"><option value="dias">dias</option><option value="semanas">semanas</option><option value="meses">meses</option></select>
     </div>
     <div class="row" style="align-items:center">
       <span style="font-size:14px;color:var(--ink-soft);flex:none">última compra</span>
-      <input id="recEDate" class="field" type="date" style="flex:1">
+      <input id="recEDate" aria-label="Última compra" class="field" type="date" style="flex:1">
     </div>
     <div class="sheet-actions">
       <button class="primary" id="recSave">Salvar</button>
@@ -889,8 +922,8 @@
 <div class="scrim" id="noteScrim">
   <div class="sheet">
     <h3>Editar nota</h3>
-    <input id="noteETitle" class="field" placeholder="Título (opcional)" style="margin-bottom:8px" autocomplete="off" spellcheck="true" autocapitalize="sentences">
-    <textarea id="noteEBody" class="field" placeholder="Sua nota..." style="width:100%;min-height:130px;resize:vertical;line-height:1.5;font-size:16px" spellcheck="true" autocapitalize="sentences"></textarea>
+    <input id="noteETitle" aria-label="Título da nota" class="field" placeholder="Título (opcional)" style="margin-bottom:8px" autocomplete="off" spellcheck="true" autocapitalize="sentences">
+    <textarea id="noteEBody" aria-label="Texto da nota" class="field" placeholder="Sua nota..." style="width:100%;min-height:130px;resize:vertical;line-height:1.5;font-size:16px" spellcheck="true" autocapitalize="sentences"></textarea>
     <div class="sheet-actions">
       <button class="primary" id="noteSave">Salvar</button>
       <button class="ghost" id="noteDelete" style="color:var(--red)">Excluir</button>
@@ -905,7 +938,7 @@
     <div class="help">Crie pastas por tema. As notas não precisam ficar em nenhuma pasta. Ao excluir uma pasta, as notas dela voltam pra "Sem pasta".</div>
     <div id="folderList"></div>
     <div class="row" style="margin-top:10px">
-      <input id="folderNew" class="field" placeholder="Nova pasta" autocomplete="off">
+      <input id="folderNew" aria-label="Nova pasta" class="field" placeholder="Nova pasta" autocomplete="off">
       <button class="btn-add" id="folderAddBtn">Criar</button>
     </div>
     <div class="sheet-actions">
@@ -931,9 +964,9 @@
     <div class="panel-row"><label>Repetir</label><select id="evRepeat" class="field"></select></div>
     <label class="blk-label" id="evAlertLabel">Alertas (até 3)</label>
     <div class="alerts-block">
-      <select id="evAlert1" class="field"></select>
-      <select id="evAlert2" class="field"></select>
-      <select id="evAlert3" class="field"></select>
+      <select id="evAlert1" aria-label="Alerta 1" class="field"></select>
+      <select id="evAlert2" aria-label="Alerta 2" class="field"></select>
+      <select id="evAlert3" aria-label="Alerta 3" class="field"></select>
     </div>
     <textarea id="evNotes" class="field" placeholder="Notas (opcional)" spellcheck="true" autocapitalize="sentences" style="width:100%;min-height:70px;resize:vertical;line-height:1.5;margin-top:12px"></textarea>
     <label class="chkrow" id="evHlRow"><input type="checkbox" id="evHighlight"> Destacar o dia no calendário</label>
@@ -952,7 +985,7 @@
     <div class="help">Cada categoria tem uma cor. Toque numa bolinha pra trocar a cor. Ao excluir, os compromissos vão pra primeira categoria.</div>
     <div id="catList"></div>
     <div class="row" style="margin-top:10px">
-      <input id="catNew" class="field" placeholder="Nova categoria" autocomplete="off">
+      <input id="catNew" aria-label="Nova categoria" class="field" placeholder="Nova categoria" autocomplete="off">
       <button class="btn-add" id="catAddBtn">Criar</button>
     </div>
     <div class="sheet-actions">
@@ -973,9 +1006,9 @@
     <div class="prio-pick" id="lemPrio"></div>
     <label class="blk-label">Alertas (até 3)</label>
     <div class="alerts-block">
-      <select id="lemAlert1" class="field"></select>
-      <select id="lemAlert2" class="field"></select>
-      <select id="lemAlert3" class="field"></select>
+      <select id="lemAlert1" aria-label="Alerta 1" class="field"></select>
+      <select id="lemAlert2" aria-label="Alerta 2" class="field"></select>
+      <select id="lemAlert3" aria-label="Alerta 3" class="field"></select>
     </div>
     <textarea id="lemNotes" class="field" placeholder="Notas (opcional)" spellcheck="true" autocapitalize="sentences" style="width:100%;min-height:60px;resize:vertical;line-height:1.5;margin-top:12px"></textarea>
     <div class="sheet-actions">
@@ -1077,8 +1110,8 @@
       <button class="seg active" data-rt="despesa">Despesa</button>
       <button class="seg" data-rt="receita">Receita</button>
     </div>
-    <input id="recDesc" class="field" placeholder="Descrição (ex: Netflix, Aluguel)" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="margin-bottom:8px">
-    <input id="recValor" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" style="margin-bottom:8px;font-size:18px">
+    <input id="recDesc" aria-label="Descrição do recorrente" class="field" placeholder="Descrição (ex: Netflix, Aluguel)" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="margin-bottom:8px">
+    <input id="recValor" aria-label="Valor do recorrente" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" style="margin-bottom:8px;font-size:18px">
     <div class="panel-row"><label>Categoria</label><select id="recCat" class="field"></select></div>
     <div class="segmented" id="recOrigemTipo" style="margin:4px 0 8px">
       <button class="seg active" data-ro="conta">Conta</button>
@@ -1114,11 +1147,11 @@
 <div class="scrim" id="invScrim">
   <div class="sheet">
     <h3 id="invSheetTitle">Novo investimento</h3>
-    <input id="invNome" class="field" placeholder="Nome (ex: Tesouro Selic 2029)" autocomplete="off" spellcheck="false" style="margin-bottom:8px">
+    <input id="invNome" aria-label="Nome do investimento" class="field" placeholder="Nome (ex: Tesouro Selic 2029)" autocomplete="off" spellcheck="false" style="margin-bottom:8px">
     <div class="panel-row"><label>Classe</label><select id="invClasse" class="field">
       <option value="renda_fixa">Renda fixa</option><option value="acoes">Ações</option><option value="fii">FII</option><option value="cripto">Cripto</option><option value="fundo">Fundo</option><option value="outro">Outro</option>
     </select></div>
-    <input id="invInst" class="field" placeholder="Instituição (opcional)" autocomplete="off" spellcheck="false" style="margin:8px 0">
+    <input id="invInst" aria-label="Instituição" class="field" placeholder="Instituição (opcional)" autocomplete="off" spellcheck="false" style="margin:8px 0">
     <div class="panel-row"><label>Valor aplicado</label><input id="invAplicado" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"></div>
     <div class="panel-row"><label>Valor atual</label><input id="invAtual" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"></div>
     <div class="sheet-actions">
@@ -1162,7 +1195,7 @@
 <div class="scrim" id="mItemScrim">
   <div class="sheet" style="max-width:460px">
     <h3>Editar item</h3>
-    <input id="miName" class="field" placeholder="Nome do item" autocomplete="off" style="margin-bottom:8px">
+    <input id="miName" aria-label="Nome do item" class="field" placeholder="Nome do item" autocomplete="off" style="margin-bottom:8px">
     <div class="panel-row"><label>Quantidade</label><input id="miQty" class="field" placeholder="ex: 2, 1kg" autocomplete="off"></div>
     <div class="panel-row"><label>Seção</label><select id="miSec" class="field"></select></div>
     <div class="sheet-actions">
@@ -1203,7 +1236,7 @@ const MINS5=Array.from({length:12},(_,i)=>String(i*5).padStart(2,"0"));
 const starIcon=`<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" style="width:12px;height:12px;vertical-align:-1px"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 17.8 6.8 20.6l1-5.8L3.6 9.6l5.8-.8L12 3.5Z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 function buildTimePicker(containerId,baseId){
   const c=document.getElementById(containerId); if(!c) return;
-  c.innerHTML=`<select class="field" id="${baseId}H">${HOURS24.map(h=>`<option>${h}</option>`).join("")}</select><span class="tp-colon">:</span><select class="field" id="${baseId}M">${MINS5.map(m=>`<option>${m}</option>`).join("")}</select>`;
+  c.innerHTML=`<select class="field" id="${baseId}H" aria-label="Hora">${HOURS24.map(h=>`<option>${h}</option>`).join("")}</select><span class="tp-colon">:</span><select class="field" id="${baseId}M" aria-label="Minuto">${MINS5.map(m=>`<option>${m}</option>`).join("")}</select>`;
 }
 function getTP(baseId){ const h=document.getElementById(baseId+"H"),m=document.getElementById(baseId+"M"); return (h&&m)?h.value+":"+m.value:""; }
 function setTP(baseId,val){ const h=document.getElementById(baseId+"H"),m=document.getElementById(baseId+"M"); if(!h||!m) return; const p=(val||"09:00").split(":"); let hh=parseInt(p[0]||"9",10); if(isNaN(hh))hh=9; hh=Math.max(0,Math.min(23,hh)); let mi=Math.round(parseInt(p[1]||"0",10)/5)*5; if(isNaN(mi))mi=0; mi=Math.max(0,Math.min(55,mi)); h.value=String(hh).padStart(2,"0"); m.value=String(mi).padStart(2,"0"); }
@@ -1988,6 +2021,7 @@ function applyView(){
   $("view-mercado").classList.toggle("show",currentGroup==="compras"&&currentSub==="mercado");
   $("view-varejo").classList.toggle("show",currentGroup==="compras"&&currentSub==="varejo");
   $("view-recorrentes").classList.toggle("show",currentGroup==="compras"&&currentSub==="recorrentes");
+  document.body.dataset.grupo=currentGroup;
   $("view-hoje").classList.toggle("show",currentGroup==="hoje");
   $("view-agenda").classList.toggle("show",currentGroup==="agenda");
   $("view-financeiro").classList.toggle("show",currentGroup==="financeiro");
@@ -2121,7 +2155,7 @@ $("evDelete").onclick=()=>{
 function renderCatList(){
   $("catList").innerHTML=state.categories.map(c=>`
     <div class="cat-row" data-id="${c.id}" draggable="true">
-      <div class="cat-row-top"><span class="cat-grip" aria-label="arrastar">${gripSvg}</span><input data-catinput value="${esc(c.name)}" autocomplete="off"><button class="rm" data-catrm>excluir</button></div>
+      <div class="cat-row-top"><span class="cat-grip" aria-label="arrastar">${gripSvg}</span><input data-catinput value="${esc(c.name)}" autocomplete="off" aria-label="Nome da categoria"><button class="rm" data-catrm>excluir</button></div>
       <div class="swatches">${CAT_COLOR_KEYS.map(k=>`<button class="sw${c.color===k?" sel":""}" data-catcolor="${k}" style="background:${CAT_COLORS[k]}" aria-label="cor ${k}"></button>`).join("")}</div>
     </div>`).join("");
 }
@@ -2229,7 +2263,7 @@ function lemItem(l){
   const meta=[];
   const dl=lemDateLabel(l); if(dl) meta.push(`<span>${calIconSm} ${dl}</span>`);
   if(nAlerts) meta.push(`<span>${bellIcon} ${nAlerts}</span>`);
-  meta.push(`<span style="color:${flag}">${flagIcon} ${l.importance||3}</span>`);
+  meta.push(`<span><span style="color:${flag}">${flagIcon}</span> ${l.importance||3}</span>`);
   return `<li class="lem${l.done?" done-it":""}" data-lem="${l.id}" ${l.done?"":'draggable="true"'}>
     ${l.done?"":`<span class="lem-grip" data-act="grip">${gripSvg}</span>`}
     <button class="lem-check" data-act="lemtoggle" aria-label="concluir">${lemCheckSvg}</button>
@@ -2295,7 +2329,7 @@ function persistLemOrder(){
 
 /* reminder detail sheet */
 function renderPrioPick(val){
-  $("lemPrio").innerHTML=[1,2,3,4,5].map(n=>`<button data-prio="${n}" class="${n===val?"sel":""}" style="${n===val?`background:${PRIO_COLORS[n]}`:""}">${n}</button>`).join("");
+  $("lemPrio").innerHTML=[1,2,3,4,5].map(n=>`<button data-prio="${n}" class="${n===val?"sel":""}" aria-pressed="${n===val}" aria-label="Importância ${n}" style="${n===val?`border-color:${PRIO_COLORS[n]};box-shadow:inset 0 0 0 1px ${PRIO_COLORS[n]}`:""}"><span style="color:${PRIO_COLORS[n]}">${flagIcon}</span>${n}</button>`).join("");
 }
 function openLemSheet(l){
   editingLem=l;
@@ -2344,7 +2378,7 @@ $("lemDelete").onclick=()=>{
 function renderSecList(){
   $("secList").innerHTML=state.sections.map(s=>`
     <div class="secrow" data-id="${s.id}">
-      <input value="${esc(s.name)}" data-secinput>
+      <input value="${esc(s.name)}" data-secinput aria-label="Nome da seção">
       <button class="rm" data-secrm>excluir</button>
     </div>`).join("");
 }
@@ -2436,7 +2470,7 @@ function renderFolderList(){
   if(!state.folders.length){ $("folderList").innerHTML=`<div class="help" style="margin:2px 0 0">Nenhuma pasta ainda. Crie a primeira abaixo.</div>`; return; }
   $("folderList").innerHTML=state.folders.map(f=>`
     <div class="secrow" data-id="${f.id}">
-      <input value="${esc(f.name)}" data-folinput>
+      <input value="${esc(f.name)}" data-folinput aria-label="Nome da pasta">
       <button class="rm" data-folrm>excluir</button>
     </div>`).join("");
 }
@@ -3170,9 +3204,33 @@ function lembretesDeHoje(){
     .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"99").localeCompare(b.time||"99")||(b.importance||3)-(a.importance||3));
 }
 function hjCard(titulo,linkK,linkId,linkTxt,corpo,extra){ return `<div class="hj-card${extra||""}"><div class="hj-head"><h3>${titulo}</h3>${linkK?`<button class="hj-link" data-k="${linkK}" data-id="${linkId}">${linkTxt}</button>`:""}</div>${corpo}</div>`; }
+/* O dia em órbita: meia-elipse da 0h às 24h; trecho já vivido em verde, agora em laranja, compromissos com hora na cor da categoria */
+let _hojeDia=null;
+function desenhaOrbita(agora){
+  const svg=$("hojeOrbita"); if(!svg) return;
+  const cx=160, cy=64, rx=146, ry=50;
+  const pt=(h,dr)=>{ const a=Math.PI*(1-h/24), d=dr||0; return [cx+(rx-d)*Math.cos(a), cy-(ry-d*0.7)*Math.sin(a)]; };
+  const hm=t=>{ const p=String(t||"0:0").split(":").map(Number); return p[0]+(p[1]||0)/60; };
+  const h=agora.getHours()+agora.getMinutes()/60, [nx,ny]=pt(h), [lx,ly]=pt(h,30);
+  const hhmm=String(agora.getHours()).padStart(2,"0")+":"+String(agora.getMinutes()).padStart(2,"0");
+  const evs=eventsOnDate(todayStr()).filter(e=>!e.allDay&&e.start);
+  const f=n=>n.toFixed(1);
+  svg.innerHTML=`<path class="trilha" d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}"/>`
+    +(h>0.05?`<path class="feito" d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${f(nx)} ${f(ny)}"/>`:"")
+    +evs.map(e=>{ const [x,y]=pt(hm(e.start)); return `<circle class="ev" cx="${f(x)}" cy="${f(y)}" r="5" fill="${catColor(e.categoryId)}"><title>${esc(e.start+" "+e.title)}</title></circle>`; }).join("")
+    +`<circle class="agora" cx="${f(nx)}" cy="${f(ny)}" r="7.5"/>`
+    +`<text class="hora" x="${f(lx)}" y="${f(ly+4)}" text-anchor="middle">${hhmm}</text>`
+    +`<text x="${cx-rx}" y="${cy+16}" text-anchor="middle">0h</text><text x="${cx+rx}" y="${cy+16}" text-anchor="middle">24h</text>`;
+  const n=evs.length, prox=evs.find(e=>hm(e.start)>=h);
+  svg.setAttribute("aria-label",`Agora são ${hhmm}. ${n?`${n} ${n===1?"compromisso":"compromissos"} com hora hoje${prox?`, o próximo às ${prox.start}: ${prox.title}`:", todos já passaram"}.`:"Nenhum compromisso com hora hoje."}`);
+}
+setInterval(()=>{ if(currentGroup!=="hoje"||document.hidden) return; if(todayStr()!==_hojeDia) renderHoje(); else desenhaOrbita(new Date()); },60000);
 function renderHoje(){
   const box=$("hojeCards"); if(!box) return;
-  $("hojeData").textContent=cap(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}));
+  const agora=new Date(); _hojeDia=todayStr();
+  $("hojeSem").textContent=cap(agora.toLocaleDateString("pt-BR",{weekday:"long"}));
+  $("hojeData").textContent=agora.toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
+  desenhaOrbita(agora);
   const q=$("busca").value.trim();
   if(mercNorm(q).length>=2){ box.hidden=true; $("buscaRes").hidden=false; $("buscaRes").innerHTML=renderBusca(q); return; }
   $("buscaRes").hidden=true; box.hidden=false;

@@ -34,4 +34,13 @@ module.exports = async (t, { boot }) => {
   });
   await t.ok("botões de teste antigos não existem mais", () => !$("fin-seed") && !$("fin-clear"));
   await t.ok("engrenagem abre Ajustes", () => { click($("open-settings")); return h.shown("setScrim"); });
+
+  /* Acessibilidade estática (a medida real de contraste, toque e zoom fica no npm run auditoria) */
+  await t.ok("todo campo tem rótulo (label, aria-label ou title)", () => {
+    const sem = qa("input,select,textarea").filter(el => !/^(hidden|file)$/.test(el.type) && !(el.getAttribute("aria-label") || el.getAttribute("title") || (el.id && q(`label[for="${el.id}"]`)) || el.closest("label") || (el.parentElement && el.parentElement.querySelector(":scope > label"))));
+    if (sem.length) console.log("        sem rótulo: " + sem.map(e => e.id || e.className).join(", "));
+    return sem.length === 0;
+  });
+  await t.ok("todo botão sem texto tem aria-label", () => qa("button").filter(b => !b.textContent.trim() && !b.getAttribute("aria-label") && !b.getAttribute("title")).length === 0);
+  await t.ok("body marca a aba atual (cabeçalho compacto fora do Hoje)", () => { tab("hoje"); const a = h.d.body.dataset.grupo === "hoje"; tab("notas"); const b = h.d.body.dataset.grupo === "notas"; tab("hoje"); return a && b; });
 };

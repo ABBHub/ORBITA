@@ -28,6 +28,18 @@ module.exports = async (t, { boot, ymd }) => {
   h.novoLancamento({ valor: 80, desc: "Conta de luz", status: "prevista", data: hoje });
   tab("hoje");
 
+  await t.ok("hero: dia da semana e data em linhas separadas", () => /^(Segunda|Terça|Quarta|Quinta|Sexta)-feira$|^(Sábado|Domingo)$/.test($("hojeSem").textContent) && /^\d{1,2} de [a-zç]+$/.test($("hojeData").textContent));
+  await t.ok("órbita: trilha, ponto do agora e um ponto por compromisso com hora", () => {
+    const comHora = w.eventsOnDate(hoje).filter(e => !e.allDay && e.start).length;
+    return !!q("#hojeOrbita .trilha") && !!q("#hojeOrbita .agora") && qa("#hojeOrbita circle.ev").length === comHora && comHora >= 1
+      && /^Agora são \d\d:\d\d\. 1 compromisso com hora hoje/.test($("hojeOrbita").getAttribute("aria-label"));
+  });
+  await t.ok("órbita: o ponto do agora anda pela meia-elipse (0h à esquerda, 12h no alto, 6h no meio do caminho)", () => {
+    const pos = (hh, mm) => { w.desenhaOrbita(new Date(2026, 0, 1, hh, mm)); const c = q("#hojeOrbita .agora"); return [+c.getAttribute("cx"), +c.getAttribute("cy")]; };
+    const [x0, y0] = pos(0, 0), [x12, y12] = pos(12, 0), [x6] = pos(6, 0);
+    w.desenhaOrbita(new Date());
+    return x0 === 14 && y0 === 64 && x12 === 160 && y12 === 14 && Math.abs(x6 - 56.8) < 0.2;
+  });
   await t.ok("agenda mostra o evento de hoje", () => /Dentista/.test(cards()) && !/Nada na agenda hoje/.test(cards()));
   await t.ok("lembretes: hoje e atrasado aparecem, concluído não", () => /Ligar para o banco/.test(cards()) && /Renovar CNH/.test(cards()) && /atrasado/.test(cards()) && !/Já feito/.test(cards()));
   await t.ok("atrasado vem antes do de hoje", () => cards().indexOf("Renovar CNH") < cards().indexOf("Ligar para o banco"));
