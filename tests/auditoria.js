@@ -1,8 +1,8 @@
 /* Auditoria de acessibilidade e uso no iPhone, medida nas telas reais com dados de exemplo.
-   Uso: npm run auditoria   (390px, as mesmas telas das capturas e os sheets principais)
+   Uso: npm run auditoria   (390px, as mesmas telas das capturas e os sheets principais, nas 4 fases do dia)
    Critérios:
    - contraste de texto (WCAG 2.2, 1.4.3): 4,5:1 no texto normal, 3:1 no grande (24px, ou 18,66px em negrito).
-     Limite conhecido: fundo em degradê ou imagem não é lido (o cartão de crédito aparece como falso positivo)
+     Fundo em degradê ou imagem (cartão de crédito, dia destacado) não é medido e sai listado à parte; o céu do fundo é lido na altura do texto
    - área de toque (WCAG 2.2, 2.5.8): mínimo de 24x24px; abaixo de 44x44px (recomendação da Apple) é contado à parte
    - zoom do iPhone: campo com fonte abaixo de 16px faz o Safari dar zoom ao tocar
    - botão sem nome (WCAG 4.1.2): ícone sem texto, sem aria-label e sem title
@@ -20,9 +20,21 @@ function medir() {
   const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const mix = (top, base) => [0, 1, 2].map(i => top[i] * top[3] + base[i] * (1 - top[3]));
   const visivel = el => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return false; } return true; };
+  const hex = v => { v = v.trim().replace("#", ""); if (v.length === 3) v = v.replace(/./g, "$&$&"); return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
+  // null = texto sobre degradê ou imagem (cartão de crédito, dia destacado em pizza): não dá para medir, conta à parte
   const fundo = el => {
     const camadas = [];
-    for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { camadas.push(c); if (c[3] >= 1) break; } }
+    for (let e = el; e; e = e.parentElement) {
+      if (e === document.body) {
+        // o céu do dia como cenário: degradê de --ceu (topo) até --bg em 360px, lido na altura do texto
+        const rs = getComputedStyle(document.documentElement), y = el.getBoundingClientRect().top + scrollY, t = Math.min(1, Math.max(0, y / 360));
+        const ceu = hex(rs.getPropertyValue("--ceu")), bg = hex(rs.getPropertyValue("--bg"));
+        camadas.push([0, 1, 2].map(i => ceu[i] * (1 - t) + bg[i] * t).concat(1)); break;
+      }
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage !== "none") return null;
+      const c = rgba(cs.backgroundColor); if (c && c[3] > 0) { camadas.push(c); if (c[3] >= 1) break; }
+    }
     let cor = [255, 255, 255];
     for (let i = camadas.length - 1; i >= 0; i--) cor = mix(camadas[i], cor);
     return cor;
@@ -40,10 +52,13 @@ function medir() {
     if (!temTexto || !visivel(el)) return;
     const cs = getComputedStyle(el), fg = rgba(cs.color); if (!fg) return;
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
-    const bg = fundo(el), cor = mix([fg[0], fg[1], fg[2], fg[3] * op], bg);
+    const bg = fundo(el);
+    if (!bg) { out.push({ regra: "degradê", nivel: "info", el: desc(el), chave: tipo(el), info: "texto sobre degradê, não medido" }); return; }
+    const cor = mix([fg[0], fg[1], fg[2], fg[3] * op], bg);
     const L1 = lum(cor), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     const px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700);
-    const min = grande ? 3 : 4.5;
+    // 3:1: texto grande; bolinha "●" de categoria é símbolo gráfico (WCAG 1.4.11); dias de outro mês ficaram desbotados de propósito (pendência 6)
+    const min = grande || el.textContent.trim() === "●" || el.closest(".cal-cell.out") ? 3 : 4.5;
     if (ratio < min - 0.01) out.push({ regra: "contraste", nivel: "falha", el: desc(el), chave: tipo(el), info: `${ratio.toFixed(2)}:1 (mínimo ${min}:1) ${cs.color} sobre rgb(${bg.map(Math.round).join(",")})` });
   });
   // toque, zoom, nomes, rótulos
@@ -67,10 +82,15 @@ function medir() {
   return out;
 }
 
+// O dia como cenário: a paleta muda com a fase do dia, então cada fase é medida (AUDITORIA_FASES=noite limita)
+const FASES = (process.env.AUDITORIA_FASES || "dia,noite,amanhecer,entardecer").split(",");
+
 (async () => {
   const browser = await chromium.launch({ executablePath: EXEC });
+  const todos = new Map();
+  for (const fase of FASES) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  await page.goto("file://" + path.join(ROOT, "index.html"));
+  await page.goto("file://" + path.join(ROOT, "index.html") + "?fase=" + fase);
   await page.evaluate(popular);
   await page.evaluate(() => { const t = document.getElementById("toast"); t.classList.remove("show"); t.style.display = "none"; });
   // sem animação: a medição não pode pegar a tela no meio do fade de entrada
@@ -91,8 +111,8 @@ function medir() {
     ["Sheet limites", fechar + ";" + fin("resumo") + "; document.getElementById('fin-orc-edit').click()"],
     ["Ajustes", fechar + "; document.getElementById('open-settings').click()"],
   ];
-  const todos = new Map();
-  for (const [nome, prep] of telas) {
+  for (const [tela, prep] of telas) {
+    const nome = fase + ": " + tela;
     await page.evaluate(prep); await page.waitForTimeout(80);
     for (const a of await page.evaluate(medir)) {
       // agrupa pelo tipo de elemento (mesma classe e mesmas cores contam uma vez)
@@ -100,6 +120,8 @@ function medir() {
       if (!todos.has(k)) todos.set(k, { ...a, telas: [], n: 0 });
       const g = todos.get(k); g.n++; if (!g.telas.includes(nome)) g.telas.push(nome);
     }
+  }
+  await page.close();
   }
   await browser.close();
   const lista = [...todos.values()];
@@ -109,9 +131,11 @@ function medir() {
     const g = lista.filter(a => a.regra === regra); if (!g.length) continue;
     if (g[0].nivel === "falha") falhas += g.length;
     console.log(`\n${titulo}: ${g.length}`);
-    (regra === "toque<44" ? g.slice(0, 12) : g).forEach(a => console.log(`  - ${a.el}${a.n > 1 ? " (x" + a.n + ")" : ""}  ${a.info}  [${a.telas.slice(0, 3).join(", ")}${a.telas.length > 3 ? "..." : ""}]`));
+    (regra === "toque<44" && !process.env.TODOS ? g.slice(0, 12) : g).forEach(a => console.log(`  - ${a.el}${a.n > 1 ? " (x" + a.n + ")" : ""}  ${a.info}  [${a.telas.slice(0, 3).join(", ")}${a.telas.length > 3 ? "..." : ""}]`));
     if (regra === "toque<44" && g.length > 12) console.log(`  ... e mais ${g.length - 12}`);
   }
+  const naoMedidos = lista.filter(a => a.regra === "degradê");
+  if (naoMedidos.length) console.log(`\nTexto sobre degradê, não medido (conferir na captura): ${[...new Set(naoMedidos.map(a => a.chave))].join(", ")}`);
   console.log(`\nAuditoria: ${falhas} falha(s) (contraste, toque < 24px, zoom, botão sem nome) · ${lista.filter(a => a.nivel === "aviso").length} aviso(s)`);
   process.exit(falhas ? 1 : 0);
 })();

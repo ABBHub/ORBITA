@@ -1,7 +1,7 @@
 /* Financeiro: cartões, parcelas, fatura, recorrentes, investimentos, gráficos. */
 module.exports = async (t, { boot, ymd }) => {
   const h = await boot();
-  const { $, q, qa, click, change, FIN, finPane, novaConta, novoLancamento } = h;
+  const { w, $, q, qa, click, change, FIN, finPane, novaConta, novoLancamento } = h;
   const now = new Date(), ym = ymd(now).slice(0, 7), primeiro = ym + "-01";
 
   novaConta("Conta", "2000");
@@ -12,6 +12,41 @@ module.exports = async (t, { boot, ymd }) => {
     click($("cartaoSave"));
     const c = FIN().cartoes[0];
     return c && c.limite === 300000 && c.diaFechamento === 5 && c.diaVencimento === 20;
+  });
+
+  // sheet do "+" redesenhado: valor em destaque, categorias em chips, linhas que mudam com a origem
+  await t.ok("sheet: tocar num chip escolhe a categoria e o lançamento sai com ela", () => {
+    click($("fin-fab")); const id = qa("#txCatChips [data-txcat]")[2].dataset.txcat; click(q(`#txCatChips [data-txcat="${id}"]`));
+    const marcado = q(`#txCatChips [data-txcat="${id}"]`).getAttribute("aria-pressed") === "true" && qa('#txCatChips [aria-pressed="true"]').length === 1;
+    $("txValor").value = "45"; $("txDesc").value = "Chip"; click($("txSave"));
+    const tx = FIN().transacoes.find(x => x.descricao === "Chip"), ok = marcado && tx && tx.categoriaId === id;
+    if (tx) { w.openTxSheet(tx); click($("txDelete")); }  // não deixa o teste mexer no saldo usado adiante
+    return ok && !FIN().transacoes.some(x => x.descricao === "Chip");
+  });
+  await t.ok("sheet: ao sair do campo o valor aparece como dinheiro (1300 vira R$ 1.300,00; 1.300 vira R$ 1,30 e isso fica visível)", () => {
+    click($("fin-fab")); const v = $("txValor");
+    v.value = "1300"; v.dispatchEvent(new w.Event("blur")); const a = v.value === "R$ 1.300,00";
+    v.value = "1.300"; v.dispatchEvent(new w.Event("blur")); const b = v.value === "R$ 1,30";
+    click(q("#txScrim .sheet-x")); return a && b;
+  });
+  await t.ok("sheet: receita esconde \"Pagar com\" e a situação vira Recebida / A receber", () => {
+    click($("fin-fab")); click(q('#txTipo .seg[data-tt="receita"]'));
+    const ok = $("txOrigemRow").hidden && $("txOrigemLbl").textContent === "Receber em" && /Recebida/.test($("txStatus").textContent) && /A receber/.test($("txStatus").textContent) && $("txScrim").dataset.tipo === "receita";
+    click(q("#txScrim .sheet-x")); return ok;
+  });
+  await t.ok("sheet: no cartão some a situação, aparecem parcelas e a fatura em que a compra cai", () => {
+    click($("fin-fab")); click(q('#txOrigemTipo .seg[data-ot="cartao"]'));
+    $("txData").value = primeiro; change($("txData"));
+    const c = FIN().cartoes[0], venc = w.faturaVenc(w.faturaComp(primeiro, c.diaFechamento), c.diaFechamento, c.diaVencimento);
+    const ok = $("txStatusRow").hidden && !$("txParcRow").hidden && $("txFaturaInfo").textContent === "Fatura vence " + venc.slice(8) + "/" + venc.slice(5, 7);
+    click(q("#txScrim .sheet-x")); return ok;
+  });
+  await t.ok("sheet: parcelas mostram quanto fica cada uma (100 em 3x: 1ª de R$ 33,34 e 2x de R$ 33,33)", () => {
+    click($("fin-fab")); click(q('#txOrigemTipo .seg[data-ot="cartao"]'));
+    $("txValor").value = "100"; $("txParcelas").value = "3"; h.input($("txParcelas"));
+    const ok = $("txParcInfo").textContent === "1ª de R$ 33,34 e 2x de R$ 33,33" && /^1ª fatura vence/.test($("txFaturaInfo").textContent);
+    $("txParcelas").value = "4"; h.input($("txParcelas")); const ok2 = $("txParcInfo").textContent === "4x de R$ 25,00";
+    click(q("#txScrim .sheet-x")); return ok && ok2;
   });
 
   novoLancamento({ valor: 1200, desc: "Notebook", origem: "cartao", parcelas: 6, data: primeiro });

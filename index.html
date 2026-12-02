@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <title>órbita</title>
+<script data-fase-cedo>/* aplica a última fase do dia antes da primeira pintura (sem clarão claro à noite); o app recalcula logo depois */try{var f=new URLSearchParams(location.search).get("fase")||JSON.parse(localStorage.getItem("orbita.meta")||"{}").fase;if(f)document.documentElement.dataset.fase=f}catch(e){}</script>
 <style>
   :root{
     --ink:#243029;
@@ -42,6 +43,8 @@
     --font-display:Georgia,"Times New Roman",serif;
     --radius:14px;
     --shadow:0 1px 2px rgba(36,48,41,.05),0 8px 22px rgba(36,48,41,.07);
+    --campo:#fff;--abas:rgba(255,255,255,.92);--on-green:#fff;--ceu:var(--bg);--scrim:rgba(20,48,42,.4);
+    --toast-bg:#243029;--toast-ink:#fff;--toast-act:#ffc27a;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -82,7 +85,7 @@
   .alert-row .when{font-size:12.5px;color:var(--ink-soft)}
   .alert-row.over .when{color:var(--red);font-weight:600}
   .alert-row .mini{
-    flex:none;border:none;background:var(--green);color:#fff;font-weight:600;
+    flex:none;border:none;background:var(--green);color:var(--on-green);font-weight:600;
     font-size:13px;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:var(--font-ui)
   }
   .alert-row .mini:active{background:var(--green-bright)}
@@ -92,21 +95,21 @@
   .add .line1{display:flex;gap:8px}
   .field{
     flex:1;min-width:0;border:1px solid var(--line-strong);border-radius:10px;
-    padding:11px 12px;font-size:16px;font-family:var(--font-ui);color:var(--ink);background:#fff;
+    padding:11px 12px;font-size:16px;font-family:var(--font-ui);color:var(--ink);background:var(--campo);
   }
   .field:focus{outline:2px solid var(--green);outline-offset:0;border-color:var(--green)}
   .qty{flex:none;width:78px;text-align:center}
   .add .line2{display:flex;gap:8px;margin-top:8px}
   select.field{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236f7d72' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
   .btn-add{
-    flex:none;border:none;background:var(--green);color:#fff;font-weight:600;font-size:15px;
+    flex:none;border:none;background:var(--green);color:var(--on-green);font-weight:600;font-size:15px;
     padding:0 18px;min-height:40px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)
   }
   .btn-add:active{background:var(--green-bright)}
 
   .toolbar{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;gap:10px}
   .toolbar .count{font-size:13px;color:var(--ink-soft)}
-  .link{background:none;border:none;color:var(--green);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);padding:4px 2px}
+  .link{background:none;border:none;color:var(--green-deep);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);padding:4px 2px}
   .link.muted{color:var(--ink-soft)}
 
   /* Sections + items */
@@ -131,9 +134,9 @@
   li.item .grip svg{width:15px;height:15px}
   .check{
     flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line-strong);
-    background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s ease
+    background:var(--campo);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s ease
   }
-  .check svg{width:13px;height:13px;color:#fff;opacity:0}
+  .check svg{width:13px;height:13px;color:var(--on-green);opacity:0}
   li.done .check{background:var(--green);border-color:var(--green)}
   li.done .check svg{opacity:1}
   .item .body{flex:1;min-width:0}
@@ -148,7 +151,7 @@
   /* Compras subnav */
   .segmented{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;box-shadow:var(--shadow);margin-top:14px}
   .seg{flex:1;border:none;background:none;cursor:pointer;font-family:var(--font-ui);font-size:13.5px;font-weight:600;color:var(--ink-soft);padding:9px 6px;border-radius:9px;white-space:nowrap}
-  .seg.active{background:var(--green);color:#fff}
+  .seg.active{background:var(--green);color:var(--on-green)}
   .seg:not(.active):hover{color:var(--ink)}
 
   /* Recurring cards */
@@ -164,7 +167,7 @@
   li.rec.soon .rstatus{color:var(--amber-ink)}
   li.rec.over .rstatus{color:var(--red)}
   .rec .ractions{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-  .rec .got{border:none;background:var(--green);color:#fff;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;font-family:var(--font-ui)}
+  .rec .got{border:none;background:var(--green);color:var(--on-green);font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;font-family:var(--font-ui)}
   .rec .got:active{background:var(--green-bright)}
   .rec .edit{background:none;border:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;font-family:var(--font-ui)}
 
@@ -173,7 +176,7 @@
 
   /* Tab bar */
   nav.tabs{
-    position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.92);
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--abas);
     backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--line);
     padding-bottom:env(safe-area-inset-bottom)
   }
@@ -190,7 +193,7 @@
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
   /* Modal */
-  .scrim{position:fixed;inset:0;background:rgba(20,48,42,.4);z-index:40;display:none;align-items:flex-end;justify-content:center;padding:0}
+  .scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;display:none;align-items:flex-end;justify-content:center;padding:0}
   .scrim.show{display:flex}
   .sheet{background:var(--surface);width:100%;max-width:620px;border-radius:18px 18px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
   .sheet h3{font-family:var(--font-display);font-size:19px;margin:2px 0 14px}
@@ -202,8 +205,8 @@
   .secrow .rm{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:13px;font-family:var(--font-ui);flex:none}
   .secrow .rm:hover{color:var(--red)}
   .sheet-actions{display:flex;gap:8px;margin-top:14px}
-  .sheet-actions .primary,.set-actions .primary{flex:1;border:none;background:var(--green);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
-  .sheet-actions .ghost,.set-actions .ghost{flex:none;border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:15px;padding:13px 18px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
+  .sheet-actions .primary,.set-actions .primary{flex:1;border:none;background:var(--green);color:var(--on-green);font-weight:600;font-size:15px;padding:13px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
+  .sheet-actions .ghost,.set-actions .ghost{flex:none;border:1px solid var(--line-strong);background:var(--campo);color:var(--ink);font-weight:600;font-size:15px;padding:13px 18px;border-radius:11px;cursor:pointer;font-family:var(--font-ui)}
   .help{font-size:12.5px;color:var(--ink-soft);margin:-2px 0 12px}
 
   /* Notas */
@@ -246,18 +249,18 @@
   .note-panel.open{display:block}
   .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
   .sw{width:25px;height:25px;border-radius:50%;border:1px solid rgba(0,0,0,.14);cursor:pointer;padding:0;position:relative}
-  .sw.none{background:#fff}
+  .sw.none{background:var(--campo)}
   .sw.c-yellow{background:#fdf2c4}.sw.c-green{background:#dbefd6}.sw.c-pink{background:#fbdfe6}.sw.c-purple{background:#e7def5}.sw.c-blue{background:#d8e9f7}.sw.c-gray{background:#e9e8e2}
   .sw.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink-soft)}
   .panel-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .panel-row label{font-size:12.5px;color:var(--ink-soft);flex:none}
-  .panel-row select{flex:1;border:1px solid var(--line-strong);border-radius:9px;padding:8px 10px;font-size:16px;font-family:var(--font-ui);background:#fff;color:var(--ink)}
+  .panel-row select{flex:1;border:1px solid var(--line-strong);border-radius:9px;padding:8px 10px;font-size:16px;font-family:var(--font-ui);background:var(--campo);color:var(--ink)}
   .note-del-btn{background:none;border:none;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-ui);padding:8px 0 2px}
   /* folder chips */
   .folders{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:16px 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .folders::-webkit-scrollbar{display:none}
   .chip{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;font-family:var(--font-ui);white-space:nowrap;box-shadow:var(--shadow)}
-  .chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .chip.active{background:var(--green);color:var(--on-green);border-color:var(--green)}
   .chip .cnt{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums}
   .chip.dragover{border-color:var(--green);box-shadow:0 0 0 2px var(--green-ghost)}
   .chip.add{color:var(--green-deep);border-style:dashed;box-shadow:none;margin:0} /* .add também é a barra de adicionar: zera a margem herdada */
@@ -286,7 +289,7 @@
   .cal-cell.out{background:rgba(0,0,0,.022)}
   .cal-cell .dnum{font-size:13px;color:var(--ink);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:1}
   .cal-cell.out .dnum{color:#9a8f7c}
-  .cal-cell.today .dnum{background:var(--green);color:#fff;font-weight:700}
+  .cal-cell.today .dnum{background:var(--green);color:var(--on-green);font-weight:700}
   .cal-cell.sel .dnum{box-shadow:0 0 0 2px var(--green)}
   .cal-cell.today.sel .dnum{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--green)}
   .cal-dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:92%;min-height:6px}
@@ -307,8 +310,6 @@
   .chkrow{min-height:44px;margin:4px 0}
   .chkrow input{width:22px;height:22px;accent-color:var(--green);flex:none}
   .blk-label{display:block;font-size:12.5px;color:var(--ink-soft);margin:13px 0 6px}
-  #evTimes{align-items:center;margin-bottom:4px}
-  #evTimes span{font-size:14px;color:var(--ink-soft);flex:none}
   .alerts-block select{margin-bottom:6px;width:100%}
   .sheet .field+.field{margin-top:0}
   .sheet>input.field,.sheet>textarea.field{display:block;width:100%}
@@ -322,14 +323,14 @@
   .cat-row-top input{flex:1;border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;font-size:15px;font-family:var(--font-ui)}
   .cat-row-top .rm{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:13px;font-family:var(--font-ui);flex:none}
   .cat-row-top .rm:hover{color:var(--red)}
-  .add-fab{position:fixed;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:25;width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;border:none;box-shadow:0 6px 18px rgba(36,48,41,.3);cursor:pointer;display:none;align-items:center;justify-content:center}
+  .add-fab{position:fixed;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:25;width:54px;height:54px;border-radius:50%;background:var(--green);color:var(--on-green);border:none;box-shadow:0 6px 18px rgba(36,48,41,.3);cursor:pointer;display:none;align-items:center;justify-content:center}
   .add-fab svg{width:26px;height:26px}
   .add-fab:active{background:var(--green-bright)}
 
   /* year picker */
   .year-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow)}
-  .year-picker button{flex:1;min-width:70px;border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:10px 6px;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
-  .year-picker button.cur{background:var(--green);color:#fff;border-color:var(--green)}
+  .year-picker button{flex:1;min-width:70px;border:1px solid var(--line-strong);background:var(--campo);border-radius:9px;padding:10px 6px;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+  .year-picker button.cur{background:var(--green);color:var(--on-green);border-color:var(--green)}
   .cal-title{background:none;border:none;font-family:var(--font-display);font-size:18px;color:var(--ink);cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:5px;font-weight:400}
   .cal-title::after{content:"";width:8px;height:8px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);margin-top:-4px;margin-left:2px}
   /* important day highlight (month) */
@@ -338,8 +339,8 @@
   /* event done */
   .ev-card.done .ev-title{text-decoration:line-through;color:var(--ink-soft)}
   .ev-card.done{opacity:.7}
-  .ev-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:center;transition:all .15s ease}
-  .ev-check svg{width:13px;height:13px;color:#fff;opacity:0}
+  .ev-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:var(--campo);cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:center;transition:all .15s ease}
+  .ev-check svg{width:13px;height:13px;color:var(--on-green);opacity:0}
   .ev-card.done .ev-check{background:var(--green);border-color:var(--green)}
   .ev-card.done .ev-check svg{opacity:1}
   /* week / day time grid */
@@ -351,7 +352,7 @@
   .tg-acol:last-child{border-right:none}
   .tg-dayhd{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;margin-bottom:1px;cursor:pointer}
   .tg-dayhd .dn{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center}
-  .tg-dayhd.today .dn{background:var(--green);color:#fff}
+  .tg-dayhd.today .dn{background:var(--green);color:var(--on-green)}
   .tg-allevent{font-size:10.5px;color:#fff;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .tg-allevent.done{opacity:.55;text-decoration:line-through}
   .tg-grid{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);min-height:1152px}
@@ -377,8 +378,8 @@
   li.lem{display:flex;align-items:flex-start;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;box-shadow:var(--shadow)}
   li.lem.dragging{opacity:.45}
   li.lem[draggable="true"]{cursor:grab}
-  .lem-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s ease}
-  .lem-check svg{width:14px;height:14px;color:#fff;opacity:0}
+  .lem-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:var(--campo);cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s ease}
+  .lem-check svg{width:14px;height:14px;color:var(--on-green);opacity:0}
   li.lem.done-it .lem-check{background:var(--green);border-color:var(--green)}
   li.lem.done-it .lem-check svg{opacity:1}
   .lem-body{flex:1;min-width:0;cursor:pointer}
@@ -394,9 +395,9 @@
   .lem-grip svg{width:15px;height:15px}
   /* priority picker */
   .prio-pick{display:flex;gap:7px}
-  .prio-pick button{flex:1;border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:10px 0;font-family:var(--font-ui);font-size:15px;font-weight:700;color:var(--ink-soft);cursor:pointer}
+  .prio-pick button{flex:1;border:1px solid var(--line-strong);background:var(--campo);border-radius:9px;padding:10px 0;font-family:var(--font-ui);font-size:15px;font-weight:700;color:var(--ink-soft);cursor:pointer}
   .prio-pick button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px}
-  .prio-pick button.sel{color:var(--ink);background:#fff}
+  .prio-pick button.sel{color:var(--ink);background:var(--campo)}
 
   /* icon buttons */
   .note-actions button svg{width:17px;height:17px;display:block}
@@ -408,11 +409,10 @@
   .iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:9px;width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);box-shadow:var(--shadow);padding:0}
   .iconbtn:hover{color:var(--green);border-color:var(--green)}
   .iconbtn svg{width:18px;height:18px;display:block}
-  .iconbtn.on{color:#fff;background:var(--green);border-color:var(--green)}
+  .iconbtn.on{color:var(--on-green);background:var(--green);border-color:var(--green)}
 
   /* 24h time picker */
   .tp{display:inline-flex;align-items:center;gap:5px}
-  #evTimes .tp{flex:1}
   .tp select{min-width:0}
   .tp-colon{color:var(--ink-soft);font-weight:700}
 
@@ -460,7 +460,7 @@
   .fin-subnav.mais-esq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px);mask-image:linear-gradient(90deg,transparent,#000 30px)}
   .fin-subnav.mais-esq.mais-dir{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
   .fseg{flex:1 0 auto;background:none;border:none;border-radius:9px;padding:9px 4px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:var(--font-ui);white-space:nowrap}
-  .fseg.active{background:var(--green);color:#fff}
+  .fseg.active{background:var(--green);color:var(--on-green)}
   .fseg:not(.active):hover{color:var(--ink)}
   .fin-pane{margin-top:6px}
   /* cartão visual */
@@ -476,7 +476,7 @@
   .cc-fatura{margin-top:13px;background:rgba(0,0,0,.16);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .cc-fatura .lbl{font-size:11.5px}
   .cc-fatura .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-  .cc-pay{background:#fff;color:var(--ink);border:none;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font-ui);flex:none}
+  .cc-pay{background:#fff;color:#243029;border:none;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font-ui);flex:none}
   .cc-pay:disabled{opacity:.5;cursor:default}
   .cc-actions{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
   .cc-edit{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -494,7 +494,7 @@
   .fin-lr-wrap{flex-wrap:wrap}
   .fin-lr-actrow{flex-basis:100%;margin-top:0;padding-left:46px;justify-content:flex-start}
   .fin-lr-act button{background:none;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;min-height:32px;padding:4px 11px;color:var(--ink-soft);cursor:pointer;font-family:var(--font-ui)}
-  .fin-lr-act button.pay{background:var(--green);color:#fff;border-color:var(--green)}
+  .fin-lr-act button.pay{background:var(--green);color:var(--on-green);border-color:var(--green)}
   .fin-total-card{background:var(--green-ghost);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .fin-total-card .t-val{white-space:nowrap}
   .fin-total-card .t-pct{font-size:13px;font-weight:600}
@@ -518,7 +518,7 @@
   .bars-legend{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--ink-soft);margin-top:6px}
   .bars-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 
-  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;font-family:var(--font-ui);box-shadow:0 8px 22px rgba(36,48,41,.28);opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:60;max-width:84%;text-align:center;line-height:1.35}
+  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:var(--toast-bg);color:var(--toast-ink);padding:11px 16px;border-radius:12px;font-size:13.5px;font-family:var(--font-ui);box-shadow:0 8px 22px rgba(36,48,41,.28);opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:60;max-width:84%;text-align:center;line-height:1.35}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .tab-gear{flex:none;width:40px;background:none;border:none;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:9px 0 8px}
   .tab-gear svg{width:21px;height:21px}
@@ -535,7 +535,7 @@
   /* aviso com ação (Desfazer) */
   .toast.com-acao{display:flex;align-items:center;gap:14px;text-align:left}
   .toast.com-acao.show{pointer-events:auto}
-  .toast-act{flex:none;background:none;border:none;color:#ffc27a;font-weight:700;font-size:13.5px;font-family:var(--font-ui);padding:4px 2px;cursor:pointer}
+  .toast-act{flex:none;background:none;border:none;color:var(--toast-act);font-weight:700;font-size:13.5px;font-family:var(--font-ui);padding:4px 2px;cursor:pointer}
 
   /* foco visível no teclado (computador) e toque sem o realce cinza do iOS */
   body{-webkit-tap-highlight-color:transparent}
@@ -590,8 +590,8 @@
   .hj-aviso.erro{border-color:#e9b5a8;background:#fdf1ee}
   .hj-aviso p{font-size:13.5px;color:var(--ink);line-height:1.45;margin:2px 0 10px}
   .hj-acts{display:flex;gap:8px;flex-wrap:wrap}
-  .hj-acts button{border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:14px;min-height:42px;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)}
-  .hj-acts button.pri{background:var(--green);border-color:var(--green);color:#fff}
+  .hj-acts button{border:1px solid var(--line-strong);background:var(--campo);color:var(--ink);font-weight:600;font-size:14px;min-height:42px;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)}
+  .hj-acts button.pri{background:var(--green);border-color:var(--green);color:var(--on-green)}
 
   /* orçamento por categoria */
   .orc-row{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -610,6 +610,85 @@
   /* barra de abas com Hoje: 6 abas e engrenagem; abaixo de 340px a fonte cai um ponto */
   @media (max-width:340px){ .tab span{font-size:10px} .tab-gear{width:36px} }
 
+  /* Formulários do "+" da Agenda e do Financeiro: campo principal grande, categorias em chips, grupos de linhas
+     (rótulo à esquerda, valor à direita) e Salvar sempre à vista no rodapé do sheet */
+  .sheet.fm{padding-bottom:0}
+  .fm-titulo{display:block;width:100%;border:none;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;color:var(--ink);font-family:var(--font-display);font-size:22px;padding:4px 0 10px;margin:0 0 14px}
+  .fm-titulo:focus{outline:none;border-bottom:2px solid var(--green);padding-bottom:9px}
+  .fm-titulo::placeholder{color:var(--ink-soft)}
+  .fm-desc{font-family:var(--font-ui);font-size:17px;padding-top:10px}
+  .fm-valor{display:block;width:100%;border:none;background:none;text-align:center;font-family:var(--font-display);font-size:38px;line-height:1.15;color:var(--red);padding:12px 0 6px;margin:0 0 8px;border-radius:12px}
+  #txScrim[data-tipo="receita"] .fm-valor{color:var(--green-deep)}
+  .fm-valor::placeholder{color:var(--ink-soft)}
+  .fm-valor:focus{outline:none;box-shadow:inset 0 -2px 0 var(--green)}
+  .fm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .fm-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line-strong);background:var(--campo);color:var(--ink);font:600 14px/1.2 var(--font-ui);cursor:pointer}
+  .fm-chip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .fm-chip[aria-pressed="true"]{background:var(--green-ghost);border-color:var(--green);color:var(--green-deep);box-shadow:inset 0 0 0 1px var(--green)}
+  .fm-grupo{background:var(--campo);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+  .fm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:7px 14px;border-top:1px solid var(--line);margin-top:-1px}
+  .fm-row[hidden]{display:none}
+  .fm-row>label,.fm-lbl{flex:1;min-width:0;font-size:15px;color:var(--ink);cursor:pointer}
+  .fm-info{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+  .fm-row .field{flex:none;width:auto;max-width:62%;min-width:0;border:none;border-radius:9px;background-color:var(--bg);padding:9px 10px;min-height:42px;text-align:right}
+  .fm-row select.field{padding-right:30px;text-align-last:right}
+  .fm-row input[type=number].field{width:72px;text-align:center}
+  .fm-row .field:focus{outline:2px solid var(--green);outline-offset:0}
+  .fm-row .tp{flex:none;gap:4px}
+  .fm-row .tp select.field{max-width:none;padding:9px 26px 9px 10px;background-position:right 9px center}
+  .fm-seg{margin:0;flex:none;box-shadow:none;border:none;background:var(--bg);padding:3px;border-radius:10px}
+  .fm-seg .seg{padding:8px 13px;font-size:14px;min-height:40px}
+  .fm-mais{width:100%;background:none;border:none;border-top:1px solid var(--line);justify-content:flex-start;color:var(--green-deep);font:600 15px var(--font-ui);cursor:pointer;text-align:left}
+  .fm-notas{display:block;width:100%;min-height:84px;border:none;background:none;color:var(--ink);font:16px/1.5 var(--font-ui);padding:12px 14px;resize:vertical}
+  .fm-notas:focus{outline:2px solid var(--green);outline-offset:-2px;border-radius:14px}
+  .fm-aviso{color:var(--red);font-weight:600;margin:0 0 10px}
+  .fm-switch{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:var(--line-strong);position:relative;cursor:pointer;margin:0;transition:background .2s}
+  .fm-switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+  .fm-switch:checked{background:var(--green)}
+  .fm-switch:checked::after{transform:translateX(20px)}
+  .fm-switch:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .sheet.fm .sheet-actions{position:sticky;bottom:0;z-index:2;margin:4px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+
+  /* ===== O dia como cenário (pendência 7): a paleta acompanha a fase do dia.
+     data-fase no <html> vem de faseDoDia (nascer, pôr e crepúsculo civil do solDoDia); ?fase=noite força uma fase (capturas e auditoria). */
+  :root[data-fase="amanhecer"]{--bg:#fbeee4;--surface:#fffaf6;--ink:#2a2622;--ink-soft:#6a5b51;--line:#f1dccd;--line-strong:#e3c7b1;--ceu:#f8d3bb;--orange-ink:#a04f00;--green-ghost:#e3ece6;--campo:#fffdfb;--abas:rgba(255,250,246,.92)}
+  :root[data-fase="dia"]{--bg:#f2f4ee;--surface:#fff;--ink:#243029;--ink-soft:#5a685e;--line:#e4e8df;--line-strong:#d0d6c9;--ceu:#dcebe6;--campo:#fff;--abas:rgba(255,255,255,.92)}
+  :root[data-fase="entardecer"]{--bg:#fae5cc;--surface:#fffaf2;--ink:#2d241b;--ink-soft:#5e4a36;--line:#f0d6b5;--line-strong:#e2c29b;--ceu:#f5bd8c;--green:#3d7169;--green-deep:#2d564f;--orange-ink:#9a4a00;--campo:#fffdf8;--abas:rgba(255,250,242,.92)}
+  :root[data-fase="noite"]{color-scheme:dark;--bg:#16202a;--surface:#1f2b36;--ink:#ecefe8;--ink-soft:#a7b2aa;--line:#2b3946;--line-strong:#3c4c5a;--ceu:#0c141c;
+    --green:#6fb3a8;--green-bright:#86c4ba;--green-deep:#9fd0c7;--green-ghost:#22383a;--orange-ink:#ffb877;--orange-bg:#3a2a1c;--red:#f08b74;--red-bg:#3b2420;
+    --amber:#e0a93a;--amber-bg:#352c17;--amber-ink:#f1c76c;--teal-text:#7cc3bd;--campo:#18232d;--abas:rgba(22,32,42,.94);--on-green:#0f1a20;
+    --scrim:rgba(0,0,0,.55);--toast-bg:#ecefe8;--toast-ink:#16202a;--toast-act:#a85400;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.3)}
+  body{background:linear-gradient(180deg,var(--ceu) 0,var(--bg) 360px) no-repeat,var(--bg)}
+  :root[data-fase="noite"] .alert-head{border-bottom-color:#4a3d1f}
+  :root[data-fase="noite"] .alert-head .ttl{color:var(--amber-ink)}
+  :root[data-fase="noite"] .hj-aviso{background:#2a241d;border-color:#4d3b28}
+  :root[data-fase="noite"] .hj-aviso.erro{background:#33201c;border-color:#5a3127}
+  :root[data-fase="noite"] .fin-head{background:#24433f}
+  :root[data-fase="noite"] .orc-bar{background:#2b3946}
+  :root[data-fase="noite"] .cal-cell.out{background:rgba(255,255,255,.025)}
+  :root[data-fase="noite"] .cal-cell.out .dnum{color:#7a8791}
+  :root:is([data-fase="amanhecer"],[data-fase="entardecer"]) .cal-cell.out .dnum{color:#8f816f}
+  :root[data-fase="noite"] .note-folder-tag{background:rgba(255,255,255,.08)}
+  :root[data-fase="noite"] .note-actions button:hover{background:rgba(255,255,255,.08)}
+  :root[data-fase="noite"] .note-panel{border-top-color:rgba(255,255,255,.1)}
+  :root[data-fase="noite"] .sw{border-color:rgba(255,255,255,.22)}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-yellow{background:#3a3520;border-color:#544b27}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-green{background:#23382a;border-color:#345238}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-pink{background:#3d2731;border-color:#5a3646}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-purple{background:#302a42;border-color:#463b5e}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-blue{background:#213447;border-color:#304b66}
+  :root[data-fase="noite"] :is(.note-card,.sw).c-gray{background:#2c3138;border-color:#424852}
+  :root[data-fase="noite"] .add-fab{box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  /* caminho do sol em miniatura no cabeçalho das outras abas */
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header.top .tag{flex-basis:100%}
+  #miniOrbita{width:118px;margin:0 0 -4px;flex:none}
+  #miniOrbita text,#miniOrbita .ev,#miniOrbita .crep,#miniOrbita .marco{display:none}
+  #miniOrbita .ceu{fill:url(#orbCeuM)}
+  #miniOrbita .halo{fill:url(#orbHaloM)}
+  body[data-grupo="hoje"] #miniOrbita{display:none}
+
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -618,6 +697,7 @@
 <div class="wrap">
   <header class="top">
     <div class="mark">órbita<span class="dot">.</span></div>
+    <svg class="hj-orbita" id="miniOrbita" viewBox="0 0 320 92" aria-hidden="true"></svg>
     <div class="tag" id="tagline">tudo o que precisa girar em torno do seu dia</div>
   </header>
 
@@ -960,28 +1040,32 @@
 
 <!-- Event sheet -->
 <div class="scrim" id="eventScrim">
-  <div class="sheet">
+  <div class="sheet fm">
     <h3 id="eventSheetTitle">Novo compromisso</h3>
-    <input id="evTitle" class="field" placeholder="Título" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="margin-bottom:10px">
-    <div class="panel-row"><label>Categoria</label><select id="evCat" class="field"></select></div>
-    <div class="panel-row"><label>Data</label><input id="evDate" type="date" class="field"></div>
-    <label class="chkrow"><input type="checkbox" id="evAllDay"> Dia inteiro</label>
-    <div class="row" id="evTimes">
-      <div class="tp" id="evStartTp"></div>
-      <span>até</span>
-      <div class="tp" id="evEndTp"></div>
+    <input id="evTitle" class="fm-titulo" placeholder="Título" aria-label="Título" autocomplete="off" spellcheck="true" autocapitalize="sentences">
+    <div class="fm-chips" id="evCatChips" role="group" aria-label="Categoria"></div>
+    <select id="evCat" hidden aria-label="Categoria"></select>
+    <div class="fm-grupo">
+      <div class="fm-row"><label for="evDate">Data</label><input id="evDate" type="date" class="field"></div>
+      <label class="fm-row"><span class="fm-lbl">Dia inteiro</span><input type="checkbox" class="fm-switch" id="evAllDay"></label>
+      <div class="fm-row" id="evIniRow"><span class="fm-lbl">Início</span><div class="tp" id="evStartTp"></div></div>
+      <div class="fm-row" id="evFimRow"><span class="fm-lbl">Fim</span><div class="tp" id="evEndTp"></div></div>
+      <div class="fm-row"><label for="evRepeat">Repetir</label><select id="evRepeat" class="field"></select></div>
     </div>
-    <div class="panel-row" id="evBaseRow" style="display:none"><label>Horário base dos alertas</label><div class="tp" id="evBaseTp"></div></div>
-    <div class="panel-row"><label>Repetir</label><select id="evRepeat" class="field"></select></div>
-    <label class="blk-label" id="evAlertLabel">Alertas (até 3)</label>
-    <div class="alerts-block">
-      <select id="evAlert1" aria-label="Alerta 1" class="field"></select>
-      <select id="evAlert2" aria-label="Alerta 2" class="field"></select>
-      <select id="evAlert3" aria-label="Alerta 3" class="field"></select>
+    <div class="fm-grupo">
+      <div class="fm-row"><label for="evAlert1">Alerta</label><select id="evAlert1" class="field"></select></div>
+      <div class="fm-row" id="evAlert2Row" hidden><label for="evAlert2">Segundo alerta</label><select id="evAlert2" class="field"></select></div>
+      <div class="fm-row" id="evAlert3Row" hidden><label for="evAlert3">Terceiro alerta</label><select id="evAlert3" class="field"></select></div>
+      <div class="fm-row" id="evBaseRow" hidden><span class="fm-lbl">Horário dos alertas<small class="fm-info">compromisso de dia inteiro</small></span><div class="tp" id="evBaseTp"></div></div>
+      <button type="button" class="fm-row fm-mais" id="evAlertMais">Adicionar alerta</button>
     </div>
-    <textarea id="evNotes" class="field" placeholder="Notas (opcional)" spellcheck="true" autocapitalize="sentences" style="width:100%;min-height:70px;resize:vertical;line-height:1.5;margin-top:12px"></textarea>
-    <label class="chkrow" id="evHlRow"><input type="checkbox" id="evHighlight"> Destacar o dia no calendário</label>
-    <label class="chkrow"><input type="checkbox" id="evDone"> Concluído</label>
+    <div class="fm-grupo">
+      <textarea id="evNotes" class="fm-notas" placeholder="Notas" aria-label="Notas" spellcheck="true" autocapitalize="sentences"></textarea>
+    </div>
+    <div class="fm-grupo">
+      <label class="fm-row" id="evHlRow"><span class="fm-lbl">Destacar o dia no calendário</span><input type="checkbox" class="fm-switch" id="evHighlight"></label>
+      <label class="fm-row" id="evDoneRow"><span class="fm-lbl">Concluído</span><input type="checkbox" class="fm-switch" id="evDone"></label>
+    </div>
     <div class="sheet-actions">
       <button class="primary" id="evSave">Salvar</button>
       <button class="ghost" id="evDelete" style="color:var(--red)">Excluir</button>
@@ -1058,30 +1142,35 @@
 </div>
 
 <!-- Transaction sheet -->
-<div class="scrim" id="txScrim">
-  <div class="sheet">
+<div class="scrim" id="txScrim" data-tipo="despesa">
+  <div class="sheet fm">
     <h3 id="txSheetTitle">Novo lançamento</h3>
-    <div class="segmented" id="txTipo" style="margin-bottom:12px">
+    <div class="segmented" id="txTipo" style="margin:0 0 4px">
       <button class="seg active" data-tt="despesa">Despesa</button>
       <button class="seg" data-tt="receita">Receita</button>
     </div>
-    <div id="txNoConta" class="help" style="display:none;color:var(--red)">Crie uma conta primeiro pra registrar lançamentos.</div>
-    <input id="txValor" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" style="margin-bottom:8px;font-size:18px">
-    <input id="txDesc" class="field" placeholder="Descrição" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="margin-bottom:8px">
-    <div class="panel-row"><label>Categoria</label><select id="txCat" class="field"></select></div>
-    <label class="blk-label" id="txOrigemLbl">Pagar com</label>
-    <div class="segmented" id="txOrigemTipo">
-      <button class="seg active" data-ot="conta">Conta</button>
-      <button class="seg" data-ot="cartao">Cartão</button>
-    </div>
-    <div class="panel-row" id="txContaRow"><label>Conta</label><select id="txConta" class="field"></select></div>
-    <div class="panel-row" id="txCartaoRow" style="display:none"><label>Cartão</label><select id="txCartao" class="field"></select></div>
-    <div class="panel-row" id="txParcRow" style="display:none"><label>Parcelar em</label><input id="txParcelas" class="field" type="number" min="1" max="48" value="1" inputmode="numeric"></div>
-    <div class="panel-row"><label>Data</label><input id="txData" type="date" class="field"></div>
-    <label class="blk-label">Situação</label>
-    <div class="segmented" id="txStatus">
-      <button class="seg active" data-ts="realizada">Realizada</button>
-      <button class="seg" data-ts="prevista">Prevista</button>
+    <input id="txValor" class="fm-valor" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor" autocomplete="off">
+    <div id="txNoConta" class="help fm-aviso" style="display:none">Crie uma conta primeiro pra registrar lançamentos.</div>
+    <input id="txDesc" class="fm-titulo fm-desc" placeholder="Descrição" aria-label="Descrição" autocomplete="off" spellcheck="true" autocapitalize="sentences">
+    <div class="fm-chips" id="txCatChips" role="group" aria-label="Categoria"></div>
+    <select id="txCat" hidden aria-label="Categoria"></select>
+    <div class="fm-grupo">
+      <div class="fm-row" id="txOrigemRow"><span class="fm-lbl">Pagar com</span>
+        <div class="segmented fm-seg" id="txOrigemTipo" role="group" aria-label="Pagar com">
+          <button class="seg active" data-ot="conta">Conta</button>
+          <button class="seg" data-ot="cartao">Cartão</button>
+        </div>
+      </div>
+      <div class="fm-row" id="txContaRow"><label for="txConta" id="txOrigemLbl">Conta</label><select id="txConta" class="field"></select></div>
+      <div class="fm-row" id="txCartaoRow" hidden><label for="txCartao">Cartão<small class="fm-info" id="txFaturaInfo"></small></label><select id="txCartao" class="field"></select></div>
+      <div class="fm-row" id="txParcRow" hidden><label for="txParcelas">Parcelas<small class="fm-info" id="txParcInfo"></small></label><input id="txParcelas" class="field" type="number" min="1" max="48" value="1" inputmode="numeric"></div>
+      <div class="fm-row"><label for="txData">Data</label><input id="txData" type="date" class="field"></div>
+      <div class="fm-row" id="txStatusRow"><span class="fm-lbl">Situação</span>
+        <div class="segmented fm-seg" id="txStatus" role="group" aria-label="Situação">
+          <button class="seg active" data-ts="realizada">Paga</button>
+          <button class="seg" data-ts="prevista">A pagar</button>
+        </div>
+      </div>
     </div>
     <div class="sheet-actions">
       <button class="primary" id="txSave">Salvar</button>
@@ -1256,9 +1345,9 @@ const gearIcon=`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="
 const HOURS24=Array.from({length:24},(_,i)=>String(i).padStart(2,"0"));
 const MINS5=Array.from({length:12},(_,i)=>String(i*5).padStart(2,"0"));
 const starIcon=`<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" style="width:12px;height:12px;vertical-align:-1px"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 17.8 6.8 20.6l1-5.8L3.6 9.6l5.8-.8L12 3.5Z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
-function buildTimePicker(containerId,baseId){
-  const c=document.getElementById(containerId); if(!c) return;
-  c.innerHTML=`<select class="field" id="${baseId}H" aria-label="Hora">${HOURS24.map(h=>`<option>${h}</option>`).join("")}</select><span class="tp-colon">:</span><select class="field" id="${baseId}M" aria-label="Minuto">${MINS5.map(m=>`<option>${m}</option>`).join("")}</select>`;
+function buildTimePicker(containerId,baseId,nome){
+  const c=document.getElementById(containerId); if(!c) return; const de=nome?" ("+nome+")":"";
+  c.innerHTML=`<select class="field" id="${baseId}H" aria-label="Hora${de}">${HOURS24.map(h=>`<option>${h}</option>`).join("")}</select><span class="tp-colon">:</span><select class="field" id="${baseId}M" aria-label="Minuto${de}">${MINS5.map(m=>`<option>${m}</option>`).join("")}</select>`;
 }
 function getTP(baseId){ const h=document.getElementById(baseId+"H"),m=document.getElementById(baseId+"M"); return (h&&m)?h.value+":"+m.value:""; }
 function setTP(baseId,val){ const h=document.getElementById(baseId+"H"),m=document.getElementById(baseId+"M"); if(!h||!m) return; const p=(val||"09:00").split(":"); let hh=parseInt(p[0]||"9",10); if(isNaN(hh))hh=9; hh=Math.max(0,Math.min(23,hh)); let mi=Math.round(parseInt(p[1]||"0",10)/5)*5; if(isNaN(mi))mi=0; mi=Math.max(0,Math.min(55,mi)); h.value=String(hh).padStart(2,"0"); m.value=String(mi).padStart(2,"0"); }
@@ -2121,8 +2210,29 @@ $("cat-chips").addEventListener("click",e=>{
 });
 $("agenda-fab").onclick=()=>openEventSheet(null);
 
-/* event sheet */
-function updateEvTimeRows(){ const ad=$("evAllDay").checked; $("evTimes").style.display=ad?"none":"flex"; $("evBaseRow").style.display=ad?"":"none"; }
+/* event sheet: chips de categoria, grupos de linhas, alertas extras só quando pedidos, Salvar sempre à vista */
+function updateEvTimeRows(){ const ad=$("evAllDay").checked; $("evIniRow").hidden=ad; $("evFimRow").hidden=ad; $("evBaseRow").hidden=!ad; }
+function renderEvCatChips(){
+  const sel=$("evCat").value;
+  $("evCatChips").innerHTML=state.categories.map(c=>`<button type="button" class="fm-chip" data-evcat="${c.id}" aria-pressed="${c.id===sel}"><span class="dot" style="background:${catColor(c.id)}"></span>${esc(c.name)}</button>`).join("");
+}
+$("evCatChips").addEventListener("click",e=>{ const b=e.target.closest("[data-evcat]"); if(!b) return; $("evCat").value=b.dataset.evcat; renderEvCatChips(); });
+let evAlertasVis=1;
+function updateEvAlertRows(){ $("evAlert2Row").hidden=evAlertasVis<2; $("evAlert3Row").hidden=evAlertasVis<3; $("evAlertMais").hidden=evAlertasVis>=3; }
+$("evAlertMais").onclick=()=>{
+  if(evAlertasVis>=3) return; evAlertasVis++;
+  const usados=[1,2,3].map(i=>$("evAlert"+i).value), sel=$("evAlert"+evAlertasVis);
+  if(sel.value==="none") sel.value=["1h","1d","30m","2h","1w"].find(v=>!usados.includes(v))||"1h";
+  updateEvAlertRows(); sel.focus();
+};
+/* mudar o início leva o fim junto, mantendo a duração (como no Calendário do iPhone) */
+let evIniAnt="";
+const minDoDia=t=>{ const p=String(t).split(":").map(Number); return p[0]*60+(p[1]||0); };
+const hhmmDoMin=m=>{ m=Math.max(0,Math.min(23*60+55,m)); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+function evInicioMudou(){
+  const ini=getTP("evStart"), dur=evIniAnt?minDoDia(getTP("evEnd"))-minDoDia(evIniAnt):60;
+  setTP("evEnd",hhmmDoMin(minDoDia(ini)+(dur>0?dur:60))); evIniAnt=ini;
+}
 function openEventSheet(ev,defaults){
   editingEvent=ev||null; const D=defaults||{};
   $("eventSheetTitle").textContent=ev?"Editar compromisso":"Novo compromisso";
@@ -2142,7 +2252,10 @@ function openEventSheet(ev,defaults){
   $("evNotes").value=ev&&ev.notes?ev.notes:"";
   $("evDone").checked=ev?!!ev.done:false;
   $("evHighlight").checked=ev?!!ev.highlight:false;
-  updateEvTimeRows();
+  $("evDoneRow").hidden=!ev;  // compromisso novo não nasce concluído
+  evIniAnt=getTP("evStart");
+  evAlertasVis=a[2]&&a[2]!=="none"?3:(a[1]&&a[1]!=="none"?2:1);
+  renderEvCatChips(); updateEvTimeRows(); updateEvAlertRows();
   $("eventScrim").classList.add("show");
 }
 $("evAllDay").addEventListener("change",updateEvTimeRows);
@@ -2763,19 +2876,44 @@ $("contaAjusteBtn").onclick=()=>{
 /* transaction sheet */
 function setSeg(id,attr,val){ document.querySelectorAll("#"+id+" .seg").forEach(b=>b.classList.toggle("active",b.dataset[attr]===val)); }
 let txOrigem="conta";
-function fillTxCats(selId){ const cats=finState.categorias.filter(c=>c.tipo===txTipo); $("txCat").innerHTML=cats.map(c=>`<option value="${c.id}">${c.icone} ${esc(c.nome)}</option>`).join(""); if(selId) $("txCat").value=selId; }
+function fillTxCats(selId){ const cats=finState.categorias.filter(c=>c.tipo===txTipo); $("txCat").innerHTML=cats.map(c=>`<option value="${c.id}">${c.icone} ${esc(c.nome)}</option>`).join(""); if(selId) $("txCat").value=selId; renderTxCatChips(); }
+function renderTxCatChips(){
+  const sel=$("txCat").value;
+  $("txCatChips").innerHTML=finState.categorias.filter(c=>c.tipo===txTipo).map(c=>`<button type="button" class="fm-chip" data-txcat="${c.id}" aria-pressed="${c.id===sel}"><span aria-hidden="true">${c.icone}</span>${esc(c.nome)}</button>`).join("");
+}
+$("txCatChips").addEventListener("click",e=>{ const b=e.target.closest("[data-txcat]"); if(!b) return; $("txCat").value=b.dataset.txcat; renderTxCatChips(); });
+/* linha de apoio: em que fatura a compra cai e quanto fica cada parcela */
+function updateTxInfo(){
+  const n=Math.max(1,Math.min(48,parseInt($("txParcelas").value||"1",10)||1)), v=parseBRL($("txValor").value);
+  const c=finState.cartoes.find(x=>x.id===$("txCartao").value);
+  let fat="";
+  if(c&&txOrigem==="cartao"){ const comp=faturaComp($("txData").value||todayStr(),c.diaFechamento); const venc=faturaVenc(comp,c.diaFechamento,c.diaVencimento); fat=(n>1&&!editingTx?"1ª fatura":"Fatura")+" vence "+venc.slice(8)+"/"+venc.slice(5,7); }
+  $("txFaturaInfo").textContent=fat;
+  let parc="";
+  if(n>1&&v>0){ const base=Math.floor(v/n), resto=v-base*n; parc=resto?`1ª de ${formatBRL(base+resto)} e ${n-1}x de ${formatBRL(base)}`:`${n}x de ${formatBRL(base)}`; }
+  $("txParcInfo").textContent=parc;
+}
+["txValor","txParcelas"].forEach(id=>$(id).addEventListener("input",updateTxInfo));
+["txCartao","txData"].forEach(id=>$(id).addEventListener("change",updateTxInfo));
+/* ao sair do campo, o valor aparece como dinheiro: confirma o que foi entendido ("1.300" vira R$ 1,30, e isso fica visível) */
+$("txValor").addEventListener("blur",()=>{ const c=parseBRL($("txValor").value); $("txValor").value=c>0?formatBRL(c):""; updateTxInfo(); });
 function fillTxContas(sel){ const cs=finState.contas.filter(c=>!c.arquivada); $("txConta").innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join(""); if(sel) $("txConta").value=sel; }
 function fillTxCartoes(sel){ const cs=finState.cartoes.filter(c=>!c.arquivado); $("txCartao").innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join(""); if(sel) $("txCartao").value=sel; }
 function updateTxOrigemUI(){
   const isReceita=txTipo==="receita";
   if(isReceita) txOrigem="conta";
+  $("txScrim").dataset.tipo=txTipo;
   document.querySelectorAll("#txOrigemTipo .seg").forEach(b=>b.classList.toggle("active",b.dataset.ot===txOrigem));
-  $("txOrigemTipo").style.display=isReceita?"none":"";
-  $("txOrigemLbl").textContent=isReceita?"Receber em":"Pagar com";
+  $("txOrigemRow").hidden=isReceita;
+  $("txOrigemLbl").textContent=isReceita?"Receber em":"Conta";
   const cartao=txOrigem==="cartao";
-  $("txContaRow").style.display=cartao?"none":"";
-  $("txCartaoRow").style.display=cartao?"":"none";
-  $("txParcRow").style.display=(cartao&&!editingTx)?"":"none";
+  $("txContaRow").hidden=cartao;
+  $("txCartaoRow").hidden=!cartao;
+  $("txParcRow").hidden=!(cartao&&!editingTx);
+  $("txStatusRow").hidden=cartao;  // compra no cartão entra prevista e só vira paga com a fatura
+  const [feito,falta]=isReceita?["Recebida","A receber"]:["Paga","A pagar"];
+  $("txStatus").querySelector('[data-ts="realizada"]').textContent=feito; $("txStatus").querySelector('[data-ts="prevista"]').textContent=falta;
+  updateTxInfo();
   const semConta=finState.contas.filter(c=>!c.arquivada).length===0;
   const semCartao=finState.cartoes.filter(c=>!c.arquivado).length===0;
   let bloq=false,msg="";
@@ -2795,7 +2933,7 @@ function openTxSheet(t,defaults){
   fillTxContas(t&&t.origemTipo==="conta"?t.origemId:null);
   fillTxCartoes(t&&t.origemTipo==="cartao"?t.origemId:null);
   $("txParcelas").value="1";
-  $("txValor").value=t?centsInput(t.valor):"";
+  $("txValor").value=t?formatBRL(Math.abs(t.valor)):"";
   $("txDesc").value=t?(t.descricao||""):"";
   $("txData").value=t?t.data:(D.data||todayStr());
   $("txDelete").style.display=t?"":"none";
@@ -3129,7 +3267,7 @@ function donutBlock(segs,total,centerSub,hide){
     ang+=sweep;
   });
   const legend=segs.map(s=>`<div class="dleg"><span class="dot" style="background:${s.color}"></span><span class="nm">${esc(s.label)}</span><span class="vl">${formatBRL(s.value,hide)} · ${Math.round(s.value/total*100)}%</span></div>`).join("");
-  return `<div class="donut-wrap"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="#243029">${hide?"••••":formatBRL(total,false)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10.5" fill="#6f7d72">${centerSub}</text></svg><div class="donut-legend">${legend}</div></div>`;
+  return `<div class="donut-wrap"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Georgia,serif" font-size="17" style="fill:var(--ink)">${hide?"••••":formatBRL(total,false)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10.5" style="fill:var(--ink-soft)">${centerSub}</text></svg><div class="donut-legend">${legend}</div></div>`;
 }
 function catDonut(ym,tipo,hide){
   const map={};
@@ -3149,9 +3287,9 @@ function barsBlock(ym,hide){
     const x1=cx-groupW/2, x2=x1+bw+gap;
     bars+=`<rect x="${x1}" y="${padT+plotH-hR}" width="${bw}" height="${hR}" rx="3" fill="${CAT_COLORS.green}"/>`;
     bars+=`<rect x="${x2}" y="${padT+plotH-hD}" width="${bw}" height="${hD}" rx="3" fill="${CAT_COLORS.red}"/>`;
-    bars+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="10" fill="#6f7d72">${new Date(d.m+"-01T00:00").toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</text>`;
+    bars+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--ink-soft)">${new Date(d.m+"-01T00:00").toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</text>`;
   });
-  const grid=[0,0.5,1].map(f=>{ const y=padT+plotH-plotH*f; return `<line x1="${padL}" y1="${y}" x2="${W}" y2="${y}" stroke="#efe3d2" stroke-width="1"/>`; }).join("");
+  const grid=[0,0.5,1].map(f=>{ const y=padT+plotH-plotH*f; return `<line x1="${padL}" y1="${y}" x2="${W}" y2="${y}" style="stroke:var(--line)" stroke-width="1"/>`; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${grid}${bars}</svg>
     <div class="bars-legend"><span><i style="background:${CAT_COLORS.green}"></i>Receitas</span><span><i style="background:${CAT_COLORS.red}"></i>Despesas</span></div>`;
 }
@@ -3247,10 +3385,36 @@ function solDoDia(data,lat,lon,tzHoras){
   return {meio, nascer:meio-ha/15, por:meio+ha/15, horasDeLuz:2*ha/15, civil:crep(96), nautico:crep(102), astronomico:crep(108)};
 }
 function hhmmDe(h){ const m=Math.round(((h%24)+24)%24*60); return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
-function desenhaOrbita(agora){
-  const svg=$("hojeOrbita"); if(!svg) return;
+function solAgora(agora){
   let tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(_){}
-  const tzH=-agora.getTimezoneOffset()/60, [lat,lon]=coordFuso(tz,tzH), sol=solDoDia(agora,lat,lon,tzH);
+  const tzH=-agora.getTimezoneOffset()/60, [lat,lon]=coordFuso(tz,tzH); return solDoDia(agora,lat,lon,tzH);
+}
+/* O dia como cenário (pendência 7): a paleta segue a fase do dia. Amanhecer do começo do crepúsculo civil até 1h depois do nascer,
+   entardecer de 1h antes do pôr até o fim do crepúsculo civil, noite fora do crepúsculo civil, dia no resto */
+const FASES=["amanhecer","dia","entardecer","noite"];
+const FASE_COR={amanhecer:"#f8d3bb",dia:"#dcebe6",entardecer:"#f5bd8c",noite:"#0c141c"};
+function faseDoDia(h,sol){
+  if(sol.horasDeLuz<=0.05) return "noite";
+  if(sol.horasDeLuz>=23.95) return "dia";
+  const civ=sol.civil||[sol.nascer-0.5,sol.por+0.5];
+  if(h<civ[0]||h>=civ[1]) return "noite";
+  if(h<sol.nascer+1) return "amanhecer";
+  if(h>=sol.por-1) return "entardecer";
+  return "dia";
+}
+const FASE_FORCADA=(()=>{ try{ const f=new URLSearchParams(location.search).get("fase"); return FASES.includes(f)?f:null; }catch(_){ return null; } })();
+function aplicaFase(agora){
+  const fase=FASE_FORCADA||faseDoDia(agora.getHours()+agora.getMinutes()/60,solAgora(agora)), r=document.documentElement;
+  if(r.dataset.fase!==fase){
+    r.dataset.fase=fase;
+    const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",FASE_COR[fase]);
+  }
+  if(!FASE_FORCADA&&metaLoad().fase!==fase) metaSet("fase",fase);  // o script do <head> usa na próxima abertura
+  return fase;
+}
+function desenhaOrbita(agora){
+  const svg=$("hojeOrbita"), mini=$("miniOrbita"); if(!svg&&!mini) return;
+  const sol=solAgora(agora);
   // geometria: x é o relógio (0h a 24h); y segue um cosseno com pico no meio-dia solar, cruzando o horizonte no nascer e no pôr
   const X0=10, W=300, H=70, SOBE=48, DESCE=15;
   const c0=Math.cos(Math.PI*sol.horasDeLuz/24);
@@ -3280,13 +3444,15 @@ function desenhaOrbita(agora){
         :`<circle class="sol lua" cx="${f(sx)}" cy="${f(sy)}" r="6"/>`;
   const ty=sy-(dia?14:11), tx=Math.max(22,Math.min(298,sx));
   g+=`<text class="hora" x="${f(tx)}" y="${f(ty)}" text-anchor="middle">${hhmm}</text>`;
+  if(mini){ mini.innerHTML=g.replace(/orbCeu/g,"orbCeuM").replace(/orbHalo/g,"orbHaloM"); mini.classList.toggle("e-noite",!dia); }
+  if(!svg) return;
   svg.innerHTML=g;
   svg.classList.toggle("e-noite",!dia);
   const n=evs.length, prox=evs.find(e=>hm(e.start)>=h);
   const ceu=dia?"o sol está acima do horizonte":"o sol está abaixo do horizonte";
   svg.setAttribute("aria-label",`Agora são ${hhmm}, ${ceu}. Nascer do sol às ${hhmmDe(sol.nascer)} e pôr às ${hhmmDe(sol.por)}. ${n?`${n} ${n===1?"compromisso":"compromissos"} com hora hoje${prox?`, o próximo às ${prox.start}: ${prox.title}`:", todos já passaram"}.`:"Nenhum compromisso com hora hoje."}`);
 }
-setInterval(()=>{ if(currentGroup!=="hoje"||document.hidden) return; if(todayStr()!==_hojeDia) renderHoje(); else desenhaOrbita(new Date()); },60000);
+setInterval(()=>{ if(document.hidden) return; const agora=new Date(); aplicaFase(agora); if(currentGroup==="hoje"&&todayStr()!==_hojeDia) renderHoje(); else desenhaOrbita(agora); },60000);
 function renderHoje(){
   const box=$("hojeCards"); if(!box) return;
   const agora=new Date(); _hojeDia=todayStr();
@@ -3380,7 +3546,7 @@ function abrirItem(k,id){
   e.stopPropagation(); abrirItem(el.dataset.k,el.dataset.id);
 }));
 $("busca").addEventListener("input",renderHoje);
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; if(currentGroup==="hoje") renderHoje(); sincronizarAvisos(); });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; aplicaFase(new Date()); if(currentGroup==="hoje") renderHoje(); else desenhaOrbita(new Date()); sincronizarAvisos(); });
 
 
 /* =============== NOTIFICAÇÕES (web push pelo servidor de avisos, pasta servidor/) ===============
@@ -3588,10 +3754,13 @@ $("impFile").addEventListener("change",()=>{
 });
 
 (function initAgenda(){ const t=new Date(); viewYear=t.getFullYear(); viewMonth=t.getMonth(); selectedDate=todayStr(); })();
-buildTimePicker("evStartTp","evStart"); buildTimePicker("evEndTp","evEnd"); buildTimePicker("evBaseTp","evBase"); buildTimePicker("lemTimeTp","lemTime");
+buildTimePicker("evStartTp","evStart","início"); buildTimePicker("evEndTp","evEnd","fim"); buildTimePicker("evBaseTp","evBase","alertas");
+["evStartH","evStartM"].forEach(id=>$(id).addEventListener("change",evInicioMudou)); buildTimePicker("lemTimeTp","lemTime");
 renderFinanceiro();
+aplicaFase(new Date());
 renderAll();
 applyView();
+desenhaOrbita(new Date());
 setTimeout(()=>sincronizarAvisos(),1500);
 
 /* PWA: registra o service worker (offline). Falha em silêncio quando aberto via file:// */

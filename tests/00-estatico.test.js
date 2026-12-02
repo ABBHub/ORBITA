@@ -21,6 +21,11 @@ module.exports = async (t, { ROOT, HTML }) => {
 
   await t.ok("index.html tem exatamente 1 bloco <script>", () => scripts.length === 1);
   await t.ok("sintaxe do JS do app é válida", () => { new vm.Script(scripts[0]); return true; });
+  const cedo = [...HTML.matchAll(/<script data-fase-cedo>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  await t.ok("só um script extra, curto, no <head> (aplica a fase do dia antes da pintura) e com sintaxe válida", () => {
+    if (cedo.length !== 1 || cedo[0].length > 400 || HTML.indexOf("<script data-fase-cedo>") > HTML.indexOf("</head>")) return false;
+    new vm.Script(cedo[0]); return (HTML.match(/<script\b/g) || []).length === 2;
+  });
   await t.ok("sintaxe do sw.js é válida", () => { new vm.Script(fs.readFileSync(path.join(ROOT, "sw.js"), "utf-8")); return true; });
 
   const comTravessao = arquivosDeTexto(ROOT).filter(p => fs.readFileSync(p, "utf-8").includes(EM_DASH));

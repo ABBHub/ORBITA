@@ -65,6 +65,19 @@ module.exports = async (t, { boot, ymd }) => {
     w.desenhaOrbita(new Date());
     return ok;
   });
+  await t.ok("fase do dia em São Paulo em 21/dez: 04:00 noite, 05:30 amanhecer, 12:00 dia, 18:30 entardecer, 19:30 noite", () => {
+    const [lat, lon] = w.coordFuso("America/Sao_Paulo", -3), s = w.solDoDia(new Date(2026, 11, 21), lat, lon, -3), f = h => w.faseDoDia(h, s);
+    return f(4) === "noite" && f(5.5) === "amanhecer" && f(12) === "dia" && f(18.5) === "entardecer" && f(19.5) === "noite" && f(23) === "noite";
+  });
+  await t.ok("fase do dia: sol que não se põe é dia, sol que não nasce é noite", () => w.faseDoDia(3, { horasDeLuz: 24, nascer: 0, por: 24, civil: null }) === "dia" && w.faseDoDia(12, { horasDeLuz: 0, nascer: 12, por: 12, civil: null }) === "noite");
+  await t.ok("o app marca a fase no <html> e guarda a última no orbita.meta (o script do <head> usa antes da primeira pintura)", () => {
+    const fase = w.aplicaFase(new Date());
+    return ["amanhecer", "dia", "entardecer", "noite"].includes(fase) && w.document.documentElement.dataset.fase === fase && JSON.parse(w.localStorage.getItem("orbita.meta")).fase === fase;
+  });
+  await t.ok("mini caminho do sol no cabeçalho: mesmo desenho, com degradês de id próprio (sem id repetido)", () => {
+    w.desenhaOrbita(new Date());
+    return !!q("#miniOrbita .horizonte") && !!q("#miniOrbita #orbCeuM") && !q("#miniOrbita #orbCeu") && qa("#orbCeu").length === 1;
+  });
   await t.ok("agenda mostra o evento de hoje", () => /Dentista/.test(cards()) && !/Nada na agenda hoje/.test(cards()));
   await t.ok("lembretes: hoje e atrasado aparecem, concluído não", () => /Ligar para o banco/.test(cards()) && /Renovar CNH/.test(cards()) && /atrasado/.test(cards()) && !/Já feito/.test(cards()));
   await t.ok("atrasado vem antes do de hoje", () => cards().indexOf("Renovar CNH") < cards().indexOf("Ligar para o banco"));

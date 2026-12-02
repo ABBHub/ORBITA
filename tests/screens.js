@@ -8,7 +8,8 @@ const { chromium } = require("playwright-core");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(__dirname, "screens-out");
-const LARGURAS = [{ w: 390, h: 844 }, { w: 360, h: 760 }];
+// fase fixa para as capturas não dependerem da hora (O dia como cenário); a noite é conferida em 360px
+const LARGURAS = [{ w: 390, h: 844, fase: "dia" }, { w: 360, h: 760, fase: "dia" }, { w: 360, h: 760, fase: "noite", pasta: "360-noite" }];
 const EXEC = process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium";
 
 const { popular } = require("./exemplo");
@@ -37,13 +38,13 @@ function inspecionar() {
 (async () => {
   const browser = await chromium.launch({ executablePath: EXEC });
   let totalAvisos = 0;
-  for (const { w, h } of LARGURAS) {
-    const dir = path.join(OUT, String(w));
+  for (const { w, h, fase, pasta } of LARGURAS) {
+    const dir = path.join(OUT, pasta || String(w)), rot = pasta || w + "px";
     fs.mkdirSync(dir, { recursive: true });
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const erros = [];
     page.on("pageerror", e => erros.push(e.message));
-    await page.goto("file://" + path.join(ROOT, "index.html"));
+    await page.goto("file://" + path.join(ROOT, "index.html") + "?fase=" + fase);
     await page.evaluate(popular);
     await page.waitForTimeout(150);
 
@@ -54,7 +55,7 @@ function inspecionar() {
       await page.screenshot({ path: path.join(dir, nome + ".png") });
       const avisos = await page.evaluate(inspecionar);
       totalAvisos += avisos.length;
-      console.log(`${w}px  ${nome.padEnd(22)} ${avisos.length ? "ATENÇÃO" : "ok"}`);
+      console.log(`${String(rot).padEnd(9)} ${nome.padEnd(22)} ${avisos.length ? "ATENÇÃO" : "ok"}`);
       avisos.forEach(a => console.log("        - " + a));
     };
     const tab = g => `document.querySelector('.tab[data-group="${g}"]').click(); window.scrollTo(0,0)`;
@@ -82,9 +83,14 @@ function inspecionar() {
     await shot("14-orcamento-resumo", fin("resumo") + "; document.getElementById('fin-orc').scrollIntoView()");
     await shot("15-orcamento-limites", "document.getElementById('fin-orc-edit').click()");
     await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
+    await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
+    await shot("17-sheet-compromisso", tab("agenda") + "; document.getElementById('agenda-fab').click()");
+    await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
+    await shot("18-sheet-compra-cartao", fin("resumo") + "; document.getElementById('fin-fab').click(); document.querySelector('#txOrigemTipo [data-ot=cartao]').click(); const v=document.getElementById('txValor'); v.value='1300'; v.dispatchEvent(new Event('blur')); const p=document.getElementById('txParcelas'); p.value='3'; p.dispatchEvent(new Event('input')); document.querySelector('#txScrim .sheet').scrollTop=9999");
+    await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
     await shot("16-recorrente-cartao", fin("recorrentes") + "; document.querySelector('#fin-recs [data-recedit]:last-of-type') && [...document.querySelectorAll('#fin-recs [data-recedit]')].pop().click()");
 
-    if (erros.length) { totalAvisos += erros.length; console.log(`${w}px  ERROS DE SCRIPT: ` + erros.join(" | ")); }
+    if (erros.length) { totalAvisos += erros.length; console.log(`${rot}  ERROS DE SCRIPT: ` + erros.join(" | ")); }
     await page.close();
   }
 
@@ -93,7 +99,7 @@ function inspecionar() {
     const dir = path.join(OUT, "320");
     fs.mkdirSync(dir, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1 });
-    await page.goto("file://" + path.join(ROOT, "index.html"));
+    await page.goto("file://" + path.join(ROOT, "index.html") + "?fase=dia");
     const barra = await page.evaluate(() => ({ rola: document.documentElement.scrollWidth > 321, cortadas: [...document.querySelectorAll(".tab span:first-of-type")].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent) }));
     await page.screenshot({ path: path.join(dir, "barra-de-abas.png"), clip: { x: 0, y: 560, width: 320, height: 80 } });
     if (barra.rola || barra.cortadas.length) { totalAvisos++; console.log("320px  barra de abas: " + (barra.rola ? "rolagem horizontal " : "") + barra.cortadas.join(", ")); }

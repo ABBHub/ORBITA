@@ -74,4 +74,33 @@ module.exports = async (t, { boot, thisMonth }) => {
     w.openEventSheet(e); const ok = $("evAlert1").value === "none"; click(q("#eventScrim .sheet-x"));
     return e && e.alerts[0] === "none" && ok;
   });
+
+  // sheet do "+" redesenhado: chips de categoria, alertas extras sob demanda, fim acompanha o início
+  await t.ok("sheet: categoria em chips; tocar num chip escolhe a categoria e só ele fica marcado", () => {
+    click($("agenda-fab")); const alvo = cats()[2].id; click(q(`#evCatChips [data-evcat="${alvo}"]`));
+    const ok = $("evCat").value === alvo && qa('#evCatChips [aria-pressed="true"]').length === 1 && q(`#evCatChips [data-evcat="${alvo}"]`).getAttribute("aria-pressed") === "true";
+    click(q("#eventScrim .sheet-x")); return ok;
+  });
+  await t.ok("sheet: novo mostra só 1 alerta; \"Adicionar alerta\" abre o 2º e o 3º já preenchidos e some no 3º", () => {
+    click($("agenda-fab")); const ini = $("evAlert2Row").hidden && $("evAlert3Row").hidden && !$("evAlertMais").hidden;
+    click($("evAlertMais")); const dois = !$("evAlert2Row").hidden && $("evAlert2").value !== "none" && $("evAlert3Row").hidden;
+    click($("evAlertMais")); const tres = !$("evAlert3Row").hidden && $("evAlert3").value !== "none" && $("evAlertMais").hidden && new Set([1, 2, 3].map(i => $("evAlert" + i).value)).size === 3;
+    click(q("#eventScrim .sheet-x")); return ini && dois && tres;
+  });
+  await t.ok("sheet: editar compromisso com 2 alertas já mostra o segundo", () => {
+    const e = { ...ST().events[0], alerts: ["at", "1d", "none"] }; w.openEventSheet(e);
+    const ok = !$("evAlert2Row").hidden && $("evAlert2").value === "1d" && $("evAlert3Row").hidden; click(q("#eventScrim .sheet-x")); return ok;
+  });
+  await t.ok("sheet: mudar o início leva o fim junto, mantendo a duração", () => {
+    click($("agenda-fab")); w.setTP("evStart", "09:00"); w.setTP("evEnd", "10:30"); w.openEventSheet(null, { date: dia10, start: "09:00", end: "10:30" });
+    $("evStartH").value = "14"; change($("evStartH")); const a = w.getTP("evEnd") === "15:30";
+    $("evStartM").value = "15"; change($("evStartM")); const b = w.getTP("evEnd") === "15:45";
+    click(q("#eventScrim .sheet-x")); return a && b;
+  });
+  await t.ok("sheet: dia inteiro esconde início e fim e mostra o horário dos alertas; novo não mostra \"Concluído\"", () => {
+    click($("agenda-fab")); const novo = $("evDoneRow").hidden && !$("evIniRow").hidden && $("evBaseRow").hidden;
+    $("evAllDay").checked = true; change($("evAllDay")); const ad = $("evIniRow").hidden && $("evFimRow").hidden && !$("evBaseRow").hidden;
+    click(q("#eventScrim .sheet-x")); w.openEventSheet(ST().events[0]); const edit = !$("evDoneRow").hidden; click(q("#eventScrim .sheet-x"));
+    return novo && ad && edit;
+  });
 };
