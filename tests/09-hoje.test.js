@@ -29,16 +29,32 @@ module.exports = async (t, { boot, ymd }) => {
   tab("hoje");
 
   await t.ok("hero: dia da semana e data em linhas separadas", () => /^(Segunda|Terça|Quarta|Quinta|Sexta)-feira$|^(Sábado|Domingo)$/.test($("hojeSem").textContent) && /^\d{1,2} de [a-zç]+$/.test($("hojeData").textContent));
-  await t.ok("órbita: trilha, ponto do agora e um ponto por compromisso com hora", () => {
-    const comHora = w.eventsOnDate(hoje).filter(e => !e.allDay && e.start).length;
-    return !!q("#hojeOrbita .trilha") && !!q("#hojeOrbita .agora") && qa("#hojeOrbita circle.ev").length === comHora && comHora >= 1
-      && /^Agora são \d\d:\d\d\. 1 compromisso com hora hoje/.test($("hojeOrbita").getAttribute("aria-label"));
+  await t.ok("sol: nascer e pôr em São Paulo batem com o almanaque (21/dez 05:17 e 18:52, 21/jun 06:47 e 17:28)", () => {
+    const [lat, lon] = w.coordFuso("America/Sao_Paulo", -3), perto = (a, b) => Math.abs(a - b) <= 4 / 60;
+    const dez = w.solDoDia(new Date(2026, 11, 21), lat, lon, -3), jun = w.solDoDia(new Date(2026, 5, 21), lat, lon, -3);
+    return perto(dez.nascer, 5 + 17 / 60) && perto(dez.por, 18 + 52 / 60) && perto(jun.nascer, 6 + 47 / 60) && perto(jun.por, 17 + 28 / 60);
   });
-  await t.ok("órbita: o ponto do agora anda pela meia-elipse (0h à esquerda, 12h no alto, 6h no meio do caminho)", () => {
-    const pos = (hh, mm) => { w.desenhaOrbita(new Date(2026, 0, 1, hh, mm)); const c = q("#hojeOrbita .agora"); return [+c.getAttribute("cx"), +c.getAttribute("cy")]; };
-    const [x0, y0] = pos(0, 0), [x12, y12] = pos(12, 0), [x6] = pos(6, 0);
+  await t.ok("sol: fuso fora da tabela usa o meridiano do fuso e o equador", () => { const c = w.coordFuso("Europe/Lisbon", 0); return c[0] === 0 && c[1] === 0; });
+  await t.ok("caminho do sol: horizonte, faixa de luz, nascer e pôr escritos, um ponto por compromisso com hora", () => {
+    const comHora = w.eventsOnDate(hoje).filter(e => !e.allDay && e.start).length;
+    const txt = $("hojeOrbita").textContent;
+    return !!q("#hojeOrbita .horizonte") && !!q("#hojeOrbita .luz") && /nascer \d\d:\d\d/.test(txt) && /pôr \d\d:\d\d/.test(txt)
+      && qa("#hojeOrbita circle.ev").length === comHora && comHora >= 1
+      && /^Agora são \d\d:\d\d, o sol está (acima|abaixo) do horizonte\. Nascer do sol às \d\d:\d\d e pôr às \d\d:\d\d\. 1 compromisso com hora hoje/.test($("hojeOrbita").getAttribute("aria-label"));
+  });
+  await t.ok("caminho do sol: ao meio-dia o sol fica acima do horizonte com halo; às 2h, abaixo e sem halo", () => {
+    const desenha = (hh, mm) => { const d = new Date(); d.setHours(hh, mm, 0, 0); w.desenhaOrbita(d); };
+    const hz = () => +q("#hojeOrbita .horizonte").getAttribute("y1"), sol = () => q("#hojeOrbita .sol");
+    desenha(12, 0); const meioDia = +sol().getAttribute("cy") < hz() && sol().classList.contains("dia") && !!q("#hojeOrbita .halo") && !$("hojeOrbita").classList.contains("e-noite");
+    desenha(2, 0); const madrugada = +sol().getAttribute("cy") > hz() && sol().classList.contains("lua") && !q("#hojeOrbita .halo") && $("hojeOrbita").classList.contains("e-noite");
     w.desenhaOrbita(new Date());
-    return x0 === 14 && y0 === 64 && x12 === 160 && y12 === 14 && Math.abs(x6 - 56.8) < 0.2;
+    return meioDia && madrugada;
+  });
+  await t.ok("caminho do sol: a posição na horizontal é o relógio (6h a um quarto, 18h a três quartos)", () => {
+    const x = (hh) => { const d = new Date(); d.setHours(hh, 0, 0, 0); w.desenhaOrbita(d); return +q("#hojeOrbita .sol").getAttribute("cx"); };
+    const ok = x(6) === 85 && x(18) === 235 && x(0) === 10;
+    w.desenhaOrbita(new Date());
+    return ok;
   });
   await t.ok("agenda mostra o evento de hoje", () => /Dentista/.test(cards()) && !/Nada na agenda hoje/.test(cards()));
   await t.ok("lembretes: hoje e atrasado aparecem, concluído não", () => /Ligar para o banco/.test(cards()) && /Renovar CNH/.test(cards()) && /atrasado/.test(cards()) && !/Já feito/.test(cards()));

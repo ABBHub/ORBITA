@@ -545,14 +545,20 @@
   .check::after,.ev-check::after,.lem-check::after,.hj-check::after,.note-pin::after,.note-more::after{content:"";position:absolute;inset:-9px}
   .fin-lr-act button::after,.hj-link::after{content:"";position:absolute;inset:-6px -2px}
 
-  /* Hoje: o dia em órbita (o único elemento ousado; o resto fica quieto) */
+  /* Hoje: o caminho do sol (o único elemento ousado; o resto fica quieto) */
   .hj-hero{margin:2px 0 14px}
   .hj-sem{font-size:var(--fs-md);color:var(--ink-soft);margin:0 2px}
   .hj-data{font-family:var(--font-display);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.4px;color:var(--ink);margin:2px 2px 0}
   .hj-orbita{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}
-  .hj-orbita .trilha{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:2 5;stroke-linecap:round}
-  .hj-orbita .feito{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round}
-  .hj-orbita .agora{fill:var(--orange);stroke:var(--bg);stroke-width:3}
+  .hj-orbita .horizonte{stroke:var(--line-strong);stroke-width:1}
+  .hj-orbita .ceu{fill:url(#orbCeu)}
+  .hj-orbita .luz{fill:none;stroke:var(--orange);stroke-opacity:.7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hj-orbita .noite{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:1.5 4;stroke-linecap:round}
+  .hj-orbita .halo{fill:url(#orbHalo)}
+  .hj-orbita .sol.dia{fill:var(--orange);stroke:var(--bg);stroke-width:2.5}
+  .hj-orbita .sol.lua{fill:var(--bg);stroke:var(--ink-soft);stroke-width:1.8}
+  .hj-orbita.e-noite .luz{stroke-opacity:.35}
+  .hj-orbita.e-noite .ceu{opacity:.4}
   .hj-orbita .ev{stroke:var(--bg);stroke-width:2}
   .hj-orbita text{font-family:var(--font-ui);font-size:11px;fill:var(--ink-soft)}
   .hj-orbita .hora{font-size:12px;font-weight:600;fill:var(--ink)}
@@ -635,7 +641,7 @@
     <div class="hj-hero">
       <div class="hj-sem" id="hojeSem"></div>
       <div class="hj-data" id="hojeData"></div>
-      <svg class="hj-orbita" id="hojeOrbita" viewBox="0 0 320 82" role="img" aria-label="O dia em órbita"></svg>
+      <svg class="hj-orbita" id="hojeOrbita" viewBox="0 0 320 92" role="img" aria-label="O dia em órbita"></svg>
     </div>
     <input class="field hj-busca" id="busca" aria-label="Buscar em tudo" type="search" placeholder="Buscar em tudo..." autocomplete="off" spellcheck="false">
     <div id="buscaRes" hidden></div>
@@ -3209,25 +3215,58 @@ function lembretesDeHoje(){
     .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"99").localeCompare(b.time||"99")||(b.importance||3)-(a.importance||3));
 }
 function hjCard(titulo,linkK,linkId,linkTxt,corpo,extra){ return `<div class="hj-card${extra||""}"><div class="hj-head"><h3>${titulo}</h3>${linkK?`<button class="hj-link" data-k="${linkK}" data-id="${linkId}">${linkTxt}</button>`:""}</div>${corpo}</div>`; }
-/* O dia em órbita: meia-elipse da 0h às 24h; trecho já vivido em verde, agora em laranja, compromissos com hora na cor da categoria */
+/* O caminho do sol: linha do horizonte, sol acima dela de dia e abaixo à noite, nascer e pôr calculados pela data.
+   Referências: gráfico do sol no app Tempo do iPhone, arco de luz do dia do Sloww e do Solar Arc. */
 let _hojeDia=null;
+/* Cidade de referência de cada fuso do Brasil: dá nascer e pôr com poucos minutos de erro, sem GPS e sem dado pessoal no código */
+const FUSO_COORD={"America/Sao_Paulo":[-23.55,-46.63],"America/Bahia":[-12.97,-38.5],"America/Fortaleza":[-3.73,-38.52],"America/Recife":[-8.05,-34.88],"America/Maceio":[-9.67,-35.74],"America/Belem":[-1.46,-48.5],"America/Araguaina":[-7.19,-48.21],"America/Santarem":[-2.44,-54.71],"America/Manaus":[-3.12,-60.02],"America/Boa_Vista":[2.82,-60.67],"America/Porto_Velho":[-8.76,-63.9],"America/Cuiaba":[-15.6,-56.1],"America/Campo_Grande":[-20.47,-54.62],"America/Rio_Branco":[-9.97,-67.81],"America/Noronha":[-3.85,-32.42]};
+function coordFuso(tz,offsetHoras){ return FUSO_COORD[tz]||[0,offsetHoras*15]; }
+/* Nascer, pôr e meio-dia solar em horas locais (fórmula da NOAA). Sol que não se põe ou não nasce: dia 24h ou 0h */
+function solDoDia(data,lat,lon,tzHoras){
+  const N=Math.round((Date.UTC(data.getFullYear(),data.getMonth(),data.getDate())-Date.UTC(data.getFullYear(),0,1))/86400000)+1;
+  const g=2*Math.PI/365*(N-1), rad=Math.PI/180;
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const x=Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec);
+  const meio=((720-4*lon-eq)/60+tzHoras+48)%24;
+  const ha=Math.acos(Math.max(-1,Math.min(1,x)))/rad;  // x<=-1: sol não se põe; x>=1: não nasce
+  return {meio, nascer:meio-ha/15, por:meio+ha/15, horasDeLuz:2*ha/15};
+}
+function hhmmDe(h){ const m=Math.round(((h%24)+24)%24*60); return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
 function desenhaOrbita(agora){
   const svg=$("hojeOrbita"); if(!svg) return;
-  const cx=160, cy=64, rx=146, ry=50;
-  const pt=(h,dr)=>{ const a=Math.PI*(1-h/24), d=dr||0; return [cx+(rx-d)*Math.cos(a), cy-(ry-d*0.7)*Math.sin(a)]; };
+  let tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(_){}
+  const tzH=-agora.getTimezoneOffset()/60, [lat,lon]=coordFuso(tz,tzH), sol=solDoDia(agora,lat,lon,tzH);
+  // geometria: x é o relógio (0h a 24h); y segue um cosseno com pico no meio-dia solar, cruzando o horizonte no nascer e no pôr
+  const X0=10, W=300, H=70, SOBE=48, DESCE=15;
+  const c0=Math.cos(Math.PI*sol.horasDeLuz/24);
+  const s=t=>Math.cos(2*Math.PI*(t-sol.meio)/24)-c0;
+  const xy=t=>{ const v=s(t), y=v>=0?H-v/((1-c0)||1)*SOBE:H-v/((1+c0)||1)*DESCE; return [X0+W*t/24,y]; };
+  const f=n=>n.toFixed(1), caminho=(t0,t1)=>{ let d=""; for(let t=t0;t<=t1+1e-9;t+=0.25){ const [x,y]=xy(Math.min(t,t1)); d+=(d?" L":"M")+f(x)+" "+f(y); } return d; };
+  const temDia=sol.horasDeLuz>0.05, temNoite=sol.horasDeLuz<23.95;
+  const ini=Math.max(0,sol.nascer), fim=Math.min(24,sol.por);
+  const h=agora.getHours()+agora.getMinutes()/60, [sx,sy]=xy(h), dia=s(h)>=0;
   const hm=t=>{ const p=String(t||"0:0").split(":").map(Number); return p[0]+(p[1]||0)/60; };
-  const h=agora.getHours()+agora.getMinutes()/60, [nx,ny]=pt(h), [lx,ly]=pt(h,30);
-  const hhmm=String(agora.getHours()).padStart(2,"0")+":"+String(agora.getMinutes()).padStart(2,"0");
   const evs=eventsOnDate(todayStr()).filter(e=>!e.allDay&&e.start);
-  const f=n=>n.toFixed(1);
-  svg.innerHTML=`<path class="trilha" d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}"/>`
-    +(h>0.05?`<path class="feito" d="M${cx-rx} ${cy} A${rx} ${ry} 0 0 1 ${f(nx)} ${f(ny)}"/>`:"")
-    +evs.map(e=>{ const [x,y]=pt(hm(e.start)); return `<circle class="ev" cx="${f(x)}" cy="${f(y)}" r="5" fill="${catColor(e.categoryId)}"><title>${esc(e.start+" "+e.title)}</title></circle>`; }).join("")
-    +`<circle class="agora" cx="${f(nx)}" cy="${f(ny)}" r="7.5"/>`
-    +`<text class="hora" x="${f(lx)}" y="${f(ly+4)}" text-anchor="middle">${hhmm}</text>`
-    +`<text x="${cx-rx}" y="${cy+16}" text-anchor="middle">0h</text><text x="${cx+rx}" y="${cy+16}" text-anchor="middle">24h</text>`;
+  const [nx]=xy(ini), [px]=xy(fim);
+  let g=`<defs><linearGradient id="orbCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7e00" stop-opacity=".2"/><stop offset="1" stop-color="#fb7e00" stop-opacity=".02"/></linearGradient>`
+    +`<radialGradient id="orbHalo"><stop offset="0" stop-color="#fb7e00" stop-opacity=".38"/><stop offset="1" stop-color="#fb7e00" stop-opacity="0"/></radialGradient></defs>`;
+  if(temDia) g+=`<path class="ceu" d="${caminho(ini,fim)} L${f(px)} ${H} L${f(nx)} ${H} Z"/>`;
+  if(temNoite){ if(ini>0) g+=`<path class="noite" d="${caminho(0,ini)}"/>`; if(fim<24) g+=`<path class="noite" d="${caminho(fim,24)}"/>`; }
+  if(temDia) g+=`<path class="luz" d="${caminho(ini,fim)}"/>`;
+  g+=`<line class="horizonte" x1="${X0-6}" y1="${H}" x2="${X0+W+6}" y2="${H}"/>`;
+  if(temDia&&temNoite) g+=`<text x="${f(nx+5)}" y="${H+15}" text-anchor="start">nascer ${hhmmDe(sol.nascer)}</text><text x="${f(px-5)}" y="${H+15}" text-anchor="end">pôr ${hhmmDe(sol.por)}</text>`;
+  g+=evs.map(e=>{ const [x,y]=xy(hm(e.start)); return `<circle class="ev" cx="${f(x)}" cy="${f(y)}" r="4.5" fill="${catColor(e.categoryId)}"><title>${esc(e.start+" "+e.title)}</title></circle>`; }).join("");
+  const hhmm=String(agora.getHours()).padStart(2,"0")+":"+String(agora.getMinutes()).padStart(2,"0");
+  g+=dia?`<circle class="halo" cx="${f(sx)}" cy="${f(sy)}" r="19"/><circle class="sol dia" cx="${f(sx)}" cy="${f(sy)}" r="7.5"/>`
+        :`<circle class="sol lua" cx="${f(sx)}" cy="${f(sy)}" r="6"/>`;
+  const ty=sy-(dia?14:11), tx=Math.max(22,Math.min(298,sx));
+  g+=`<text class="hora" x="${f(tx)}" y="${f(ty)}" text-anchor="middle">${hhmm}</text>`;
+  svg.innerHTML=g;
+  svg.classList.toggle("e-noite",!dia);
   const n=evs.length, prox=evs.find(e=>hm(e.start)>=h);
-  svg.setAttribute("aria-label",`Agora são ${hhmm}. ${n?`${n} ${n===1?"compromisso":"compromissos"} com hora hoje${prox?`, o próximo às ${prox.start}: ${prox.title}`:", todos já passaram"}.`:"Nenhum compromisso com hora hoje."}`);
+  const ceu=dia?"o sol está acima do horizonte":"o sol está abaixo do horizonte";
+  svg.setAttribute("aria-label",`Agora são ${hhmm}, ${ceu}. Nascer do sol às ${hhmmDe(sol.nascer)} e pôr às ${hhmmDe(sol.por)}. ${n?`${n} ${n===1?"compromisso":"compromissos"} com hora hoje${prox?`, o próximo às ${prox.start}: ${prox.title}`:", todos já passaram"}.`:"Nenhum compromisso com hora hoje."}`);
 }
 setInterval(()=>{ if(currentGroup!=="hoje"||document.hidden) return; if(todayStr()!==_hojeDia) renderHoje(); else desenhaOrbita(new Date()); },60000);
 function renderHoje(){
