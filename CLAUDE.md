@@ -44,7 +44,7 @@ Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a
 - Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
 - `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head, numeração das pendências deste arquivo.
 - `npm run auditoria` mede acessibilidade nas telas reais (390px, dados de `tests/exemplo.js`, os mesmos das capturas): contraste WCAG (4,5:1, ou 3:1 no texto grande), área de toque (falha abaixo de 24px, aviso abaixo de 44px), campo com fonte abaixo de 16px (o iPhone dá zoom), botão sem nome e campo sem rótulo. Falsos positivos conhecidos: fundo em degradê (cartão de crédito, dia com destaque no calendário). Rode ao mexer em cor, tamanho de controle ou campo.
-- `01-boot` reprova campo sem rótulo e botão de ícone sem `aria-label`.
+- `01-boot` reprova campo sem rótulo e botão de ícone sem `aria-label`. `00-estatico` reprova cor da paleta sem versão com 4,5:1 contra texto branco em `CAT_COLORS_TEXTO`.
 - `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e em 320px confere a barra de abas (nada cortado) e as sub-abas do Financeiro (esmaecido na borda, aba tocada visível); capturas em `tests/screens-out/320`.
 - `00-estatico` também reprova id repetido no HTML (`$(id)` pegaria o elemento errado sem erro).
 - O jsdom não calcula layout (`scrollWidth`, `offsetLeft` valem 0). Para testar lógica que depende de medida, simule com `Object.defineProperty` no elemento, como em `06-financeiro-base`.
@@ -126,10 +126,10 @@ Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre:
 1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André descartou por ora a exportação para o Calendário (.ics): quer testar outras possibilidades e decidir com calma. Levar opções com prós e contras antes de implementar.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
-6. **Cores de categoria e de conta com texto branco por cima** (aberta em 2026-12-02): rosa fica em 3,5:1 e azul em 4,0:1 (mínimo 4,5:1) no destaque do calendário, no evento de dia inteiro e na bolinha da conta. Decidir com o André entre escurecer a paleta `CAT_COLORS` (muda o tom das categorias) ou trocar o texto por tinta escura nesses pontos. Os dias de outros meses no calendário ficaram em 3:1 de propósito (desbotados, mas legíveis).
 
 ### Resolvidas
 
+6. **Cores de categoria e de conta com texto branco por cima** (resolvida em 2026-12-02): 8 das 10 cores ficavam abaixo de 4,5:1. O André aprovou escurecer só as que reprovam; ficou `CAT_COLORS_TEXTO` (`corFundoTexto(hex)`), usada apenas atrás de texto branco (dia destacado, eventos da semana/dia, bolinha da conta, cartão, bolinha da categoria no cartão de evento). Pontos, barras e gráficos seguem com `CAT_COLORS`; dados guardados não mudam. Os dias de outros meses no calendário ficaram em 3:1 de propósito (desbotados, mas legíveis).
 2. **Recorrente financeiro pago no cartão** (resolvida em 2026-12-02): recorrente de despesa pode ter origem cartão; "marcar pago" lança prevista na fatura e o comprometido usa o vencimento da fatura.
 4. **Sub-abas do Financeiro em telas estreitas** (resolvida em 2026-12-01): viraram controle segmentado que cabe inteiro a partir de ~345px (antes escondiam 97px de opções já em 390px); abaixo disso, esmaecido na borda e a aba tocada entra na tela.
 
@@ -141,6 +141,7 @@ Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPho
 
 Uma linha por publicação, mais recente primeiro.
 
+- 2026-12-02: pendência 6: cores de categoria e de conta num tom mais fechado só atrás de texto branco (calendário, eventos, conta, cartão); caixa da fatura no cartão escurecida. A regra "O que depende de você" vale só para o órbita (o André disse não para estender às outras conversas).
 - 2026-12-02: repaginação mantendo a identidade (hero do Hoje com a órbita do dia, cabeçalho compacto fora do Hoje, escala de tipo) e acessibilidade: auditoria nova (`npm run auditoria`) caiu de 81 para 12 falhas (as que sobram são falso positivo de degradê ou a pendência 6). Fim do zoom do iPhone nos seletores, botões e caixas de marcar com área de toque, contraste do cinza e dos textos laranja/verde, rótulos em todos os campos. Corrigidos: chip "+ Pasta" esticando a linha das pastas e campos dos sheets com larguras diferentes. Respostas passam a terminar com "O que depende de você".
 - 2026-12-02: tela Hoje (primeira aba) com busca no app inteiro, orçamento por categoria, recorrente no cartão (pendência 2), proteção dos dados (aviso de falha ao salvar, lembrete de backup, cópia e Desfazer na importação, armazenamento persistente) e Desfazer ao excluir nota. Corrigidos: pagamento de fatura contado duas vezes nos gráficos e id repetido que trocava o título do sheet de recorrente.
 - 2026-12-01: sub-abas do Financeiro cabem inteiras na tela (pendência 4). CLAUDE.md ganha a seção Memória do projeto, pendências com número fixo checado no `00-estatico` e este registro.

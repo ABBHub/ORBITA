@@ -366,7 +366,7 @@
   .tg-col:last-child{border-right:none}
   .tg-event{position:absolute;border-radius:6px;padding:2px 5px;color:#fff;font-size:11px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.14);line-height:1.2}
   .tg-event .te-t{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tg-event .te-time{font-size:10px;opacity:.92}
+  .tg-event .te-time{font-size:10px}
   .tg-event.done{opacity:.55}
   .tg-event.done .te-t{text-decoration:line-through}
   .tg-nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--red);z-index:5;pointer-events:none}
@@ -468,13 +468,13 @@
   .cc::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
   .cc-top{display:flex;justify-content:space-between;align-items:flex-start}
   .cc-name{font-size:15px;font-weight:700}
-  .cc-band{font-size:12px;opacity:.92;font-style:italic}
-  .cc-limite{margin-top:14px;font-size:12px;opacity:.92}
+  .cc-band{font-size:12px;font-style:italic}
+  .cc-limite{margin-top:14px;font-size:12px}
   .cc-bar{height:7px;border-radius:4px;background:rgba(255,255,255,.28);margin-top:5px;overflow:hidden}
   .cc-bar>i{display:block;height:100%;background:#fff;border-radius:4px}
   .cc-vals{display:flex;justify-content:space-between;font-size:12px;margin-top:5px}
-  .cc-fatura{margin-top:13px;background:rgba(255,255,255,.14);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .cc-fatura .lbl{font-size:11px;opacity:.92}
+  .cc-fatura{margin-top:13px;background:rgba(0,0,0,.16);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cc-fatura .lbl{font-size:11.5px}
   .cc-fatura .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
   .cc-pay{background:#fff;color:var(--ink);border:none;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font-ui);flex:none}
   .cc-pay:disabled{opacity:.5;cursor:default}
@@ -1222,6 +1222,10 @@ function load(){
 }
 const CAT_COLORS={red:"#e2574c",orange:"#e6883c",amber:"#caa12a",green:"#3fa35f",teal:"#3f9b91",blue:"#3f7fd6",indigo:"#5b5bd6",purple:"#8a55c9",pink:"#d65fa0",gray:"#8a8f96"};
 const CAT_COLOR_KEYS=Object.keys(CAT_COLORS);
+/* Pendência 6: a mesma cor, escurecida até 4,5:1 com texto branco. Só para fundo com texto branco por cima
+   (dia destacado, evento na semana/dia, bolinha da conta, cartão); pontos, barras e gráficos seguem com a paleta original */
+const CAT_COLORS_TEXTO={red:"#dc3427",orange:"#b45d17",amber:"#8d701d",green:"#33844d",teal:"#348078",blue:"#2e74d2",indigo:"#5b5bd6",purple:"#8a55c9",pink:"#cc3889",gray:"#70757d"};
+function corFundoTexto(hex){ const k=CAT_COLOR_KEYS.find(k=>CAT_COLORS[k]===String(hex||"").toLowerCase()); return k?CAT_COLORS_TEXTO[k]:(hex||CAT_COLORS_TEXTO.gray); }
 const DEFAULT_CATEGORIES=[["Pessoal","blue",false],["Trabalho","orange",false],["Faculdade","purple",false],["Aniversário","pink",false],["Contas","teal",false],["Importante","red",true]];
 const REPEAT_OPTS=[["none","Não repete"],["daily","Todo dia"],["weekly","Toda semana"],["monthly","Todo mês"],["yearly","Todo ano"]];
 const ALERT_OPTS=[["none","Nenhum"],["at","No horário"],["5m","5 minutos antes"],["10m","10 minutos antes"],["30m","30 minutos antes"],["1h","1 hora antes"],["2h","2 horas antes"],["5h","5 horas antes"],["1d","1 dia antes"],["2d","2 dias antes"],["1w","1 semana antes"]];
@@ -1561,7 +1565,7 @@ function renderCalendar(){
     const ds=dateStrOf(dt);
     const out=dt.getMonth()!==viewMonth;
     const evs=eventsOnDate(ds);
-    const hlColors=[...new Set(evs.filter(ev=>ev.highlight).map(ev=>catColor(ev.categoryId)))].slice(0,5);
+    const hlColors=[...new Set(evs.filter(ev=>ev.highlight).map(ev=>corFundoTexto(catColor(ev.categoryId))))].slice(0,5);
     const important=hlColors.length>0;
     let dnumStyle="";
     if(important){
@@ -1579,7 +1583,7 @@ function eventCard(ev){
   const col=catColor(ev.categoryId);
   const time=ev.allDay?`Dia inteiro`:`<b>${ev.start||""}</b>${ev.end||""}`;
   const nAlerts=(ev.alerts||[]).filter(a=>a&&a!=="none").length;
-  const bits=[`<span class="ic" style="color:${col}">●</span>${esc(catName(ev.categoryId))}`];
+  const bits=[`<span class="ic" style="color:${corFundoTexto(col)}" aria-hidden="true">●</span>${esc(catName(ev.categoryId))}`];
   if(ev.repeat&&ev.repeat!=="none") bits.push(`<span class="ic">${repeatIcon} ${repTxt[ev.repeat]}</span>`);
   if(nAlerts) bits.push(`<span class="ic">${bellIcon} ${nAlerts}</span>`);
   const star=ev.highlight?`<span class="ev-star" style="color:${col}">${starIcon}</span> `:"";
@@ -1627,7 +1631,7 @@ function renderTimeGrid(){
     const ds=dateStrOf(dd);
     const evs=eventsOnDate(ds).filter(e=>e.allDay);
     const hd=`<div class="tg-dayhd${ds===todayS?" today":""}">${calView==="week"?DOWS[dd.getDay()]+" ":""}<span class="dn">${dd.getDate()}</span></div>`;
-    const chips=evs.map(e=>`<div class="tg-allevent${e.done?" done":""}" style="background:${catColor(e.categoryId)}" data-ev="${e.id}">${esc(e.title)}</div>`).join("");
+    const chips=evs.map(e=>`<div class="tg-allevent${e.done?" done":""}" style="background:${corFundoTexto(catColor(e.categoryId))}" data-ev="${e.id}">${esc(e.title)}</div>`).join("");
     ah+=`<div class="tg-acol" data-date="${ds}">${hd}${chips}</div>`;
   });
   ah+=`</div>`;
@@ -1644,7 +1648,7 @@ function renderTimeGrid(){
     layoutColumns(items).forEach(it=>{
       const top=it.s/60*48, height=Math.max((it.en-it.s)/60*48-2,20), w=100/it.cols, left=it.col*w;
       const tl=(it.e.start||"")+(it.e.end?"–"+it.e.end:"");
-      blocks+=`<div class="tg-event${it.e.done?" done":""}" data-ev="${it.e.id}" style="top:${top}px;height:${height}px;left:calc(${left}% + 1px);width:calc(${w}% - 3px);background:${catColor(it.e.categoryId)}"><span class="te-t">${esc(it.e.title)}</span><span class="te-time">${tl}</span></div>`;
+      blocks+=`<div class="tg-event${it.e.done?" done":""}" data-ev="${it.e.id}" style="top:${top}px;height:${height}px;left:calc(${left}% + 1px);width:calc(${w}% - 3px);background:${corFundoTexto(catColor(it.e.categoryId))}"><span class="te-t">${esc(it.e.title)}</span><span class="te-time">${tl}</span></div>`;
     });
     cols+=`<div class="tg-col" data-date="${ds}">${blocks}</div>`;
   });
@@ -2649,7 +2653,7 @@ function renderFinanceiro(){
     $("fin-contas").innerHTML=`<div class="fin-accs">${accs.map(c=>{
       const s=saldoConta(c.id), ini=(c.nome||"?").trim().charAt(0).toUpperCase();
       return `<div class="fin-acc" data-conta="${c.id}">
-        <div class="fin-acc-dot" style="background:${c.cor||CAT_COLORS.gray}">${ini}</div>
+        <div class="fin-acc-dot" style="background:${corFundoTexto(c.cor||CAT_COLORS.gray)}">${ini}</div>
         <div class="fin-acc-body"><div class="fin-acc-name">${esc(c.nome)}</div><div class="fin-acc-sub">${esc(c.instituicao||tipoLabel(c.tipo))}</div></div>
         <div class="fin-acc-saldo${s<0?" neg":""}">${formatBRL(s,h)}</div>
       </div>`;
@@ -2850,7 +2854,8 @@ function renderCartoes(){
     const fatura = prox
       ? `<div class="cc-fatura"><div><div class="lbl">Fatura ${prox.comp.split("-").reverse().join("/")} · vence ${finDateBR(prox.venc)}</div><div class="v">${formatBRL(prox.total,h)}</div></div><button class="cc-pay" data-pay="${c.id}" data-comp="${prox.comp}">pagar</button></div>`
       : `<div class="cc-fatura"><div class="lbl">Sem fatura em aberto</div></div>`;
-    return `<div class="cc" style="background:linear-gradient(135deg, ${c.cor||CAT_COLORS.indigo}, ${shade(c.cor||CAT_COLORS.indigo,-18)})">
+    const ccBase=corFundoTexto(c.cor||CAT_COLORS.indigo);
+    return `<div class="cc" style="background:linear-gradient(135deg, ${ccBase}, ${shade(ccBase,-18)})">
       <div class="cc-top"><div class="cc-name">${esc(c.nome)}</div><div class="cc-band">${esc(c.bandeira||"")}</div></div>
       <div class="cc-limite">Limite usado</div>
       <div class="cc-bar"><i style="width:${pct}%"></i></div>

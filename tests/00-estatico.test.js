@@ -45,6 +45,14 @@ module.exports = async (t, { ROOT, HTML }) => {
   const repetidos = idsHtml.filter((id, i) => idsHtml.indexOf(id) !== i);
   await t.ok("nenhum id repetido no HTML" + (repetidos.length ? " (" + repetidos.join(",") + ")" : ""), () => repetidos.length === 0);
 
+  // Pendência 6: toda cor da paleta tem versão com 4,5:1 contra texto branco (a auditoria não lê degradê, então a garantia é aqui)
+  const objeto = nome => { const m = HTML.match(new RegExp("const " + nome + "=(\\{[^}]+\\})")); return m ? new Function("return " + m[1])() : null; };
+  const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contraBranco = hex => 1.05 / (lum(hex) + 0.05);
+  const pal = objeto("CAT_COLORS"), palTexto = objeto("CAT_COLORS_TEXTO");
+  await t.ok("cores: toda cor da paleta tem versão para texto branco com pelo menos 4,5:1", () => pal && palTexto && Object.keys(pal).every(k => palTexto[k] && contraBranco(palTexto[k]) >= 4.5));
+  await t.ok("cores: a versão para texto nunca é mais clara que a original", () => Object.keys(pal).every(k => lum(palTexto[k]) <= lum(pal[k]) + 1e-9));
+
   // Memória do projeto: o André cita pendências pelo número, então número nunca se repete nem é reaproveitado
   const claude = fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf-8");
   const secao = titulo => { const i = claude.indexOf("\n## " + titulo); if (i < 0) return ""; const f = claude.indexOf("\n## ", i + 4); return claude.slice(i, f < 0 ? undefined : f); };

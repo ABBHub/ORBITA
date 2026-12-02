@@ -22,9 +22,9 @@ module.exports = async (t, { boot, thisMonth }) => {
   novoEvento({ titulo: "Reunião", data: dia10, catIdx: 0, destacar: true });
   const ev = () => ST().events.find(e => e.title === "Reunião");
   await t.ok("salva o compromisso", () => ev() && ev().date === dia10 && ev().highlight === true);
-  await t.ok("dia destacado com a cor da categoria", () => {
-    const c = cell(dia10);
-    return c.classList.contains("important") && c.querySelector(".dnum").getAttribute("style").includes(w.catColor(ev().categoryId));
+  await t.ok("dia destacado com a cor da categoria (no tom que dá contraste com o número branco)", () => {
+    const c = cell(dia10), estilo = c.querySelector(".dnum").getAttribute("style"), cor = w.catColor(ev().categoryId), tom = w.corFundoTexto(cor);
+    return c.classList.contains("important") && estilo.includes(tom) && (tom === cor || !estilo.includes(cor));
   });
   await t.ok("dois destaques de cores diferentes viram pizza", () => {
     novoEvento({ titulo: "Prova", data: dia10, catIdx: 2, destacar: true });
