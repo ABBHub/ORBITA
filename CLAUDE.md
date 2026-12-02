@@ -137,7 +137,7 @@ Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre:
 1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André escolheu web push com servidor próprio na Cloudflare (descartou ntfy e .ics). Código pronto (ver seção Notificações). Falta: ele criar a conta na Cloudflare (subdomínio workers.dev neutro), gerar o token de API (modelo "Edit Cloudflare Workers") e cadastrar `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` nos secrets do repositório; depois rodar o workflow, preencher `AVISOS_URL_PADRAO` e testar em Ajustes > Notificações > Enviar teste. Fecha quando o teste chegar no iPhone.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
-7. **Redesenho geral** (aberta em 2026-12-02): o André quer melhorar ainda mais o design, mesmo que fuja da linha atual, e escolheu a direção "O dia como cenário" (fundo e tons acompanham a hora do dia, com paleta de noite; o caminho do sol em todas as abas). Mudança grande: mostrar prévia (antes e depois) e esperar aprovação antes de aplicar no app inteiro; a paleta de noite precisa passar no `npm run auditoria`.
+7. **Redesenho geral** (aberta em 2026-12-02): o André quer melhorar ainda mais o design, mesmo que fuja da linha atual, e escolheu a direção "O dia como cenário" (fundo e tons acompanham a hora do dia, com paleta de noite; o caminho do sol em todas as abas). Prévia mostrada em 2026-12-02 com as paletas de `design/dia-como-cenario.css` (amanhecer, dia, entardecer, noite; céu em degradê no topo; caminho do sol em miniatura no cabeçalho das outras abas). Esperar a aprovação antes de aplicar no app inteiro; a paleta de noite precisa passar no `npm run auditoria`.
 
 ### Resolvidas
 
@@ -153,6 +153,7 @@ Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPho
 
 Uma linha por publicação, mais recente primeiro.
 
+- 2026-12-02: prévia do redesenho "O dia como cenário" guardada em `design/dia-como-cenario.css` (não está no app).
 - 2026-12-02: notificações por web push com servidor próprio (Cloudflare Worker em `servidor/`, publicação pelo GitHub Actions); o servidor guarda só horários, o texto fica no iPhone. Falta a conta na Cloudflare para ligar.
 - 2026-12-02: caminho do sol com marcos no nascer e no pôr e pontinhos dos crepúsculos abaixo do horizonte; compromisso novo já vem com alerta "No horário". Pendências 1 (opções de notificação) e 7 (redesenho geral) aguardando escolha do André.
 - 2026-12-02: a órbita do Hoje virou o caminho do sol: horizonte, nascer e pôr calculados pela data e pelo fuso, faixa de luz com brilho, sol com halo de dia e discreto à noite, compromissos no caminho.
