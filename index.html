@@ -555,6 +555,11 @@
   .hj-orbita .luz{fill:none;stroke:var(--orange);stroke-opacity:.7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .hj-orbita .noite{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:1.5 4;stroke-linecap:round}
   .hj-orbita .halo{fill:url(#orbHalo)}
+  .hj-orbita .marco{fill:var(--orange);stroke:var(--bg);stroke-width:1.6}
+  .hj-orbita .crep{stroke:none}
+  .hj-orbita .crep.civil{fill:#e9a25a}
+  .hj-orbita .crep.nautico{fill:#b9a58a}
+  .hj-orbita .crep.astronomico{fill:#8f948c}
   .hj-orbita .sol.dia{fill:var(--orange);stroke:var(--bg);stroke-width:2.5}
   .hj-orbita .sol.lua{fill:var(--bg);stroke:var(--ink-soft);stroke-width:1.8}
   .hj-orbita.e-noite .luz{stroke-opacity:.35}
@@ -2117,7 +2122,7 @@ function openEventSheet(ev,defaults){
   $("evDelete").style.display=ev?"":"none";
   fillSelect($("evCat"),state.categories.map(c=>[c.id,c.name]),ev?ev.categoryId:(state.categories[0]&&state.categories[0].id));
   fillSelect($("evRepeat"),REPEAT_OPTS,ev?(ev.repeat||"none"):"none");
-  const a=(ev&&ev.alerts)||["none","none","none"];
+  const a=(ev&&ev.alerts)||["at","none","none"];  // compromisso novo já vem com alerta no horário
   fillSelect($("evAlert1"),ALERT_OPTS,a[0]||"none");
   fillSelect($("evAlert2"),ALERT_OPTS,a[1]||"none");
   fillSelect($("evAlert3"),ALERT_OPTS,a[2]||"none");
@@ -3230,7 +3235,9 @@ function solDoDia(data,lat,lon,tzHoras){
   const x=Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec);
   const meio=((720-4*lon-eq)/60+tzHoras+48)%24;
   const ha=Math.acos(Math.max(-1,Math.min(1,x)))/rad;  // x<=-1: sol não se põe; x>=1: não nasce
-  return {meio, nascer:meio-ha/15, por:meio+ha/15, horasDeLuz:2*ha/15};
+  // crepúsculos civil (sol 6° abaixo do horizonte), náutico (12°) e astronômico (18°); null se não acontece nesse dia
+  const crep=z=>{ const y=Math.cos(z*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec); if(y<=-1||y>=1) return null; const h=Math.acos(y)/rad/15; return [meio-h,meio+h]; };
+  return {meio, nascer:meio-ha/15, por:meio+ha/15, horasDeLuz:2*ha/15, civil:crep(96), nautico:crep(102), astronomico:crep(108)};
 }
 function hhmmDe(h){ const m=Math.round(((h%24)+24)%24*60); return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
 function desenhaOrbita(agora){
@@ -3256,6 +3263,10 @@ function desenhaOrbita(agora){
   if(temDia) g+=`<path class="luz" d="${caminho(ini,fim)}"/>`;
   g+=`<line class="horizonte" x1="${X0-6}" y1="${H}" x2="${X0+W+6}" y2="${H}"/>`;
   if(temDia&&temNoite) g+=`<text x="${f(nx+5)}" y="${H+15}" text-anchor="start">nascer ${hhmmDe(sol.nascer)}</text><text x="${f(px-5)}" y="${H+15}" text-anchor="end">pôr ${hhmmDe(sol.por)}</text>`;
+  // pontinhos abaixo do horizonte no começo e no fim dos crepúsculos (como no app Tempo), e no nascer e no pôr
+  [["astronomico","astronômico"],["nautico","náutico"],["civil","civil"]].forEach(([k,nome])=>{ const c=sol[k]; if(!c) return;
+    c.forEach((t,i)=>{ if(t<0||t>24) return; const [x,y]=xy(t); g+=`<circle class="crep ${k}" cx="${f(x)}" cy="${f(y)}" r="2.2"><title>${i?"fim":"começo"} do crepúsculo ${nome}, ${hhmmDe(t)}</title></circle>`; }); });
+  if(temDia&&temNoite) [[nx,sol.nascer,"nascer do sol"],[px,sol.por,"pôr do sol"]].forEach(([x,t,nome])=>{ g+=`<circle class="marco" cx="${f(x)}" cy="${H}" r="3.4"><title>${nome}, ${hhmmDe(t)}</title></circle>`; });
   g+=evs.map(e=>{ const [x,y]=xy(hm(e.start)); return `<circle class="ev" cx="${f(x)}" cy="${f(y)}" r="4.5" fill="${catColor(e.categoryId)}"><title>${esc(e.start+" "+e.title)}</title></circle>`; }).join("");
   const hhmm=String(agora.getHours()).padStart(2,"0")+":"+String(agora.getMinutes()).padStart(2,"0");
   g+=dia?`<circle class="halo" cx="${f(sx)}" cy="${f(sy)}" r="19"/><circle class="sol dia" cx="${f(sx)}" cy="${f(sy)}" r="7.5"/>`

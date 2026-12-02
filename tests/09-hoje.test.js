@@ -34,6 +34,15 @@ module.exports = async (t, { boot, ymd }) => {
     const dez = w.solDoDia(new Date(2026, 11, 21), lat, lon, -3), jun = w.solDoDia(new Date(2026, 5, 21), lat, lon, -3);
     return perto(dez.nascer, 5 + 17 / 60) && perto(dez.por, 18 + 52 / 60) && perto(jun.nascer, 6 + 47 / 60) && perto(jun.por, 17 + 28 / 60);
   });
+  await t.ok("crepúsculos: em São Paulo em 21/dez, civil 04:51 e 19:17, náutico 04:21 e 19:48, astronômico 03:49 e 20:20 (tolerância 4 min)", () => {
+    const [lat, lon] = w.coordFuso("America/Sao_Paulo", -3), s = w.solDoDia(new Date(2026, 11, 21), lat, lon, -3);
+    const perto = (a, hh, mm) => Math.abs(a - (hh + mm / 60)) <= 4 / 60;
+    return perto(s.civil[0], 4, 51) && perto(s.civil[1], 19, 17) && perto(s.nautico[0], 4, 21) && perto(s.nautico[1], 19, 48) && perto(s.astronomico[0], 3, 49) && perto(s.astronomico[1], 20, 20);
+  });
+  await t.ok("crepúsculos: seis pontinhos abaixo do horizonte e um marco no nascer e outro no pôr", () => {
+    const hz = +q("#hojeOrbita .horizonte").getAttribute("y1"), crep = qa("#hojeOrbita circle.crep"), marcos = qa("#hojeOrbita circle.marco");
+    return crep.length === 6 && crep.every(c => +c.getAttribute("cy") > hz) && marcos.length === 2 && marcos.every(c => +c.getAttribute("cy") === hz);
+  });
   await t.ok("sol: fuso fora da tabela usa o meridiano do fuso e o equador", () => { const c = w.coordFuso("Europe/Lisbon", 0); return c[0] === 0 && c[1] === 0; });
   await t.ok("caminho do sol: horizonte, faixa de luz, nascer e pôr escritos, um ponto por compromisso com hora", () => {
     const comHora = w.eventsOnDate(hoje).filter(e => !e.allDay && e.start).length;

@@ -18,6 +18,7 @@ module.exports = async (t, { boot, thisMonth }) => {
   }
 
   await t.ok("FAB abre o sheet de compromisso", () => { click($("agenda-fab")); const ok = h.shown("eventScrim"); click(q("#eventScrim .sheet-x")); return ok; });
+  await t.ok("compromisso novo já vem com o alerta 1 em \"No horário\" e os outros dois vazios", () => { click($("agenda-fab")); const ok = $("evAlert1").value === "at" && $("evAlert2").value === "none" && $("evAlert3").value === "none"; click(q("#eventScrim .sheet-x")); return ok; });
 
   novoEvento({ titulo: "Reunião", data: dia10, catIdx: 0, destacar: true });
   const ev = () => ST().events.find(e => e.title === "Reunião");
@@ -65,5 +66,12 @@ module.exports = async (t, { boot, thisMonth }) => {
     const opts = qa("#evStartTp select option").map(o => o.textContent);
     click(q("#eventScrim .sheet-x"));
     return opts.includes("23") && !opts.some(o => /AM|PM/i.test(o));
+  });
+
+  await t.ok("compromisso salvo sem alerta continua sem alerta ao reabrir", () => {
+    click($("agenda-fab")); $("evTitle").value = "Sem aviso"; $("evDate").value = dia3; $("evCat").value = cats()[0].id; $("evAlert1").value = "none"; click($("evSave"));
+    const e = ST().events.find(x => x.title === "Sem aviso");
+    w.openEventSheet(e); const ok = $("evAlert1").value === "none"; click(q("#eventScrim .sheet-x"));
+    return e && e.alerts[0] === "none" && ok;
   });
 };
