@@ -71,4 +71,37 @@ module.exports = async (t, { boot }) => {
     h.finPane("resumo");
     return ok;
   });
+
+  /* Orçamento por categoria (instância nova para não depender dos lançamentos acima) */
+  {
+    const o = await boot();
+    o.novaConta("Conta", "3000");
+    o.novoLancamento({ valor: 300, desc: "Feira" });
+    const catId = o.FIN().transacoes.find(x => x.descricao === "Feira").categoriaId;
+    const orc = () => o.$("fin-orc");
+    const linha = () => o.q(`#fin-orc [data-id="${catId}"]`);
+    await t.ok("orçamento: sem limites, convida a definir", () => /Defina quanto/.test(orc().textContent) && o.$("fin-orc-edit").textContent === "Definir limites");
+    await t.ok("orçamento: editor lista só categorias de despesa", () => {
+      o.click(o.$("fin-orc-edit"));
+      const n = o.qa("#orcList [data-orc]").length, desp = o.FIN().categorias.filter(c => c.tipo === "despesa").length;
+      return o.shown("orcScrim") && n === desp && n > 0;
+    });
+    await t.ok("orçamento: limite salva em centavos e vazio é sem limite", () => {
+      o.q(`#orcList [data-orc="${catId}"]`).value = "1.000,00";
+      o.click(o.$("orcSave"));
+      const cs = o.FIN().categorias;
+      return cs.find(c => c.id === catId).orcamento === 100000 && cs.filter(c => c.id !== catId).every(c => c.orcamento === 0) && !o.shown("orcScrim");
+    });
+    await t.ok("orçamento: 300 de 1.000 fica verde (30%)", () => linha() && /R\$\s*300,00 de R\$\s*1\.000,00/.test(linha().textContent) && linha().querySelector(".orc-bar i").style.width === "30%" && !linha().querySelector(".orc-vl.alto,.orc-vl.estourou"));
+    o.novoLancamento({ valor: 500, desc: "Feira 2" });
+    await t.ok("orçamento: 800 de 1.000 fica laranja (80%)", () => !!linha().querySelector(".orc-vl.alto") && linha().querySelector(".orc-bar i").style.width === "80%");
+    o.novoLancamento({ valor: 300, desc: "Feira 3", status: "prevista" });
+    await t.ok("orçamento: prevista também conta; 1.100 estoura e a barra para em 100%", () => !!linha().querySelector(".orc-vl.estourou") && linha().querySelector(".orc-bar i").style.width === "100%");
+    await t.ok("orçamento: olho esconde os valores", () => { o.click(o.$("fin-eye")); const ok = /••••/.test(orc().textContent) && !/1\.100,00/.test(orc().textContent); o.click(o.$("fin-eye")); return ok; });
+    await t.ok("orçamento: tocar na categoria abre o editor nela", () => { o.click(linha()); const ok = o.shown("orcScrim"); o.click(o.q("#orcScrim .sheet-x")); return ok; });
+    await t.ok("orçamento: apagar o limite volta ao convite", () => {
+      o.click(o.$("fin-orc-edit")); o.q(`#orcList [data-orc="${catId}"]`).value = ""; o.click(o.$("orcSave"));
+      return o.FIN().categorias.find(c => c.id === catId).orcamento === 0 && /Defina quanto/.test(orc().textContent);
+    });
+  }
 };

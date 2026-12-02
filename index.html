@@ -171,7 +171,7 @@
     padding-bottom:env(safe-area-inset-bottom)
   }
   .tabs-inner{max-width:620px;margin:0 auto;display:flex}
-  .tab{flex:1;background:none;border:none;cursor:pointer;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-soft);font-family:var(--font-ui)}
+  .tab{flex:1;background:none;border:none;cursor:pointer;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-soft);font-family:var(--font-ui)}
   .tab svg{width:23px;height:23px}
   .tab span{font-size:11px;font-weight:600;letter-spacing:.2px}
   .tab.active{color:var(--green)}
@@ -509,7 +509,7 @@
 
   .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;font-family:var(--font-ui);box-shadow:0 8px 22px rgba(36,48,41,.28);opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:60;max-width:84%;text-align:center;line-height:1.35}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .tab-gear{flex:none;width:46px;background:none;border:none;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:9px 0 8px}
+  .tab-gear{flex:none;width:40px;background:none;border:none;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:9px 0 8px}
   .tab-gear svg{width:21px;height:21px}
   .scrim .sheet{position:relative}
   .sheet>h3{padding-right:36px}
@@ -520,6 +520,56 @@
   .set-p{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:4px 0 12px}
   .set-actions{display:flex;gap:10px;flex-wrap:wrap}
   .btn-danger{background:var(--red)!important}
+  /* aviso com ação (Desfazer) */
+  .toast.com-acao{display:flex;align-items:center;gap:14px;text-align:left}
+  .toast.com-acao.show{pointer-events:auto}
+  .toast-act{flex:none;background:none;border:none;color:#ffc27a;font-weight:700;font-size:13.5px;font-family:var(--font-ui);padding:4px 2px;cursor:pointer}
+
+  /* Hoje */
+  .hj-data{font-family:var(--font-display);font-size:22px;color:var(--ink);margin:2px 2px 12px}
+  .hj-busca{display:block;width:100%;box-sizing:border-box;margin-bottom:14px}
+  .hj-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+  .hj-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .hj-head h3{font-family:var(--font-display);font-size:16px;font-weight:400;color:var(--ink);margin:0;padding:0}
+  .hj-head .count{font-family:var(--font-ui);font-size:12px;color:var(--ink-soft);margin-left:4px}
+  .hj-link{flex:none;background:none;border:none;color:var(--green);font-size:12.5px;font-weight:600;font-family:var(--font-ui);cursor:pointer;padding:4px 0}
+  .hj-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;min-width:0}
+  .hj-list>.hj-row:first-child{border-top:none}
+  .hj-dot{flex:none;width:9px;height:9px;border-radius:50%}
+  .hj-ic{flex:none;width:22px;text-align:center;font-size:15px}
+  .hj-main{flex:1;min-width:0}
+  .hj-tit{font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hj-sub{font-size:12px;color:var(--ink-soft);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hj-side{flex:none;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right}
+  .hj-row.feito .hj-tit{text-decoration:line-through;color:var(--ink-soft)}
+  .hj-check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);background:none;cursor:pointer;padding:0}
+  .hj-vazio{font-size:13.5px;color:var(--ink-soft);padding:4px 0 2px}
+  .hj-mais{font-size:12px;color:var(--ink-soft);padding:6px 0 0}
+  .hj-atraso{color:var(--red);font-weight:600}
+  .hj-aviso{border-color:#f3c9a0;background:#fff7ee}
+  .hj-aviso.erro{border-color:#e9b5a8;background:#fdf1ee}
+  .hj-aviso p{font-size:13.5px;color:var(--ink);line-height:1.45;margin:2px 0 10px}
+  .hj-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .hj-acts button{border:1px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer;font-family:var(--font-ui)}
+  .hj-acts button.pri{background:var(--green);border-color:var(--green);color:#fff}
+
+  /* orçamento por categoria */
+  .orc-row{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+  .orc-list>.orc-row:first-child{border-top:none}
+  .orc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
+  .orc-nm{color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .orc-vl{flex:none;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:12.5px}
+  .orc-vl.alto{color:var(--orange)}
+  .orc-vl.estourou{color:var(--red);font-weight:600}
+  .orc-bar{height:7px;border-radius:4px;background:var(--bg);margin-top:6px;overflow:hidden}
+  .orc-bar i{display:block;height:100%;border-radius:4px}
+  .orc-edit-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .orc-edit-row label{flex:1;min-width:0;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .orc-edit-row input{flex:none;width:118px;text-align:right}
+
+  /* barra de abas com Hoje: 6 abas e engrenagem; abaixo de 340px a fonte cai um ponto */
+  @media (max-width:340px){ .tab span{font-size:10px} .tab-gear{width:36px} }
+
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -550,8 +600,18 @@
   </div>
 </div>
 
+<!-- HOJE: resumo do dia e busca no app inteiro -->
+<section class="view show" id="view-hoje">
+  <div class="wrap">
+    <div class="hj-data" id="hojeData"></div>
+    <input class="field hj-busca" id="busca" type="search" placeholder="Buscar em tudo..." autocomplete="off" spellcheck="false">
+    <div id="buscaRes" hidden></div>
+    <div id="hojeCards"></div>
+  </div>
+</section>
+
 <!-- MERCADO -->
-<section class="view show" id="view-mercado">
+<section class="view" id="view-mercado">
   <div class="wrap">
     <div class="add">
       <div class="line1">
@@ -679,6 +739,10 @@
         <div id="fin-contas"></div>
       </div>
       <div class="fin-block">
+        <div class="fin-block-head"><h3 id="fin-orc-tit">Orçamento do mês</h3><button class="hj-link" id="fin-orc-edit">Definir limites</button></div>
+        <div id="fin-orc"></div>
+      </div>
+      <div class="fin-block">
         <div class="fin-block-head"><h3>Lançamentos</h3><span class="count" id="fin-lanc-count"></span></div>
         <div id="fin-lancs"></div>
       </div>
@@ -745,7 +809,11 @@
 <!-- Tab bar -->
 <nav class="tabs">
   <div class="tabs-inner">
-    <button class="tab active" data-group="agenda">
+    <button class="tab active" data-group="hoje">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Hoje</span><span class="dotind"></span>
+    </button>
+    <button class="tab" data-group="agenda">
       <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v3.5M16 3v3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>Agenda</span><span class="dotind"></span>
     </button>
@@ -1004,7 +1072,7 @@
 <!-- Recorrente sheet -->
 <div class="scrim" id="recScrim2">
   <div class="sheet">
-    <h3 id="recSheetTitle">Novo recorrente</h3>
+    <h3 id="recSheetTitle2">Novo recorrente</h3>
     <div class="segmented" id="recTipo" style="margin-bottom:12px">
       <button class="seg active" data-rt="despesa">Despesa</button>
       <button class="seg" data-rt="receita">Receita</button>
@@ -1012,7 +1080,12 @@
     <input id="recDesc" class="field" placeholder="Descrição (ex: Netflix, Aluguel)" autocomplete="off" spellcheck="true" autocapitalize="sentences" style="margin-bottom:8px">
     <input id="recValor" class="field" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" style="margin-bottom:8px;font-size:18px">
     <div class="panel-row"><label>Categoria</label><select id="recCat" class="field"></select></div>
-    <div class="panel-row"><label>Conta</label><select id="recConta" class="field"></select></div>
+    <div class="segmented" id="recOrigemTipo" style="margin:4px 0 8px">
+      <button class="seg active" data-ro="conta">Conta</button>
+      <button class="seg" data-ro="cartao">Cartão de crédito</button>
+    </div>
+    <div class="panel-row" id="recContaRow"><label>Conta</label><select id="recConta" class="field"></select></div>
+    <div class="panel-row" id="recCartaoRow" style="display:none"><label>Cartão</label><select id="recCartao" class="field"></select></div>
     <div class="panel-row"><label>Frequência</label><select id="recFreq" class="field">
       <option value="mensal">Mensal</option><option value="semanal">Semanal</option><option value="anual">Anual</option>
     </select></div>
@@ -1024,6 +1097,16 @@
       <button class="primary" id="recSave2">Salvar</button>
       <button class="ghost" id="recDelete2" style="color:var(--red)">Excluir</button>
     </div>
+  </div>
+</div>
+
+<!-- Orçamento: limites por categoria -->
+<div class="scrim" id="orcScrim">
+  <div class="sheet" style="max-width:480px">
+    <h3>Limites por categoria</h3>
+    <p class="set-p">Quanto você quer gastar por mês em cada categoria. Deixe vazio para não acompanhar.</p>
+    <div id="orcList"></div>
+    <div class="sheet-actions"><button class="primary" id="orcSave">Salvar</button></div>
   </div>
 </div>
 
@@ -1054,6 +1137,10 @@
     <div class="set-actions">
       <button class="primary" id="btnExport">Exportar dados</button>
       <button class="ghost" id="btnImport">Importar dados</button>
+    </div>
+    <p class="set-p" id="setStatus" style="margin-top:12px"></p>
+    <div class="set-actions" id="setUndoImp" style="display:none">
+      <button class="ghost" id="btnUndoImport">Desfazer importação</button>
     </div>
     <input type="file" id="impFile" accept=".json,application/json" style="display:none">
   </div>
@@ -1146,13 +1233,33 @@ state.events.forEach(ev=>{ if(ev.done===undefined) ev.done=false; if(ev.alertBas
 (function ensure(name,color,highlight){ if(!state.categories.some(c=>c.name===name)) state.categories.push({id:uid(),name,color,hidden:false,highlight}); })("Importante","red",true);
 let editingRec=null, editingNote=null, editingEvent=null, editingLem=null;
 let currentFolder=null, openNoteId=null, draggedNoteId=null;
-let currentGroup="agenda", currentSub="mercado";
+let currentGroup="hoje", currentSub="mercado";
 let mDragKind=null, mDragEl=null, mDragSec=null;
 let selectedDate=null, viewYear=0, viewMonth=0, calView="month", yearPickerOpen=false;
 let lemDragEl=null, lemDoneOpen=false, lemSort=null, catDragEl=null;
 const NOTE_COLORS=["none","yellow","green","pink","purple","blue","gray"];
 
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); falhaAoSalvar(false); }catch(e){ falhaAoSalvar(true); } }
+/* Gravação que falha não pode passar em silêncio: avisa uma vez por sequência de falhas e a tela Hoje mostra o alerta até voltar a gravar */
+let _falhaSalvar=false;
+function falhaAoSalvar(falhou){
+  if(!falhou){ if(_falhaSalvar){ _falhaSalvar=false; if(typeof renderHoje==="function") renderHoje(); } return; }
+  // adiado um instante para ficar por cima do aviso da própria ação (ex.: categoria automática das compras)
+  if(!_falhaSalvar){ _falhaSalvar=true; setTimeout(()=>toast("Não consegui salvar no aparelho. Exporte um backup em Ajustes agora."),0); }
+}
+/* Metadados do aparelho (fora do backup): último backup, adiamento do lembrete */
+const META_KEY="orbita.meta", ANTES_IMP_KEY="orbita.antesImport", BACKUP_DIAS=14;
+function metaLoad(){ try{ return JSON.parse(localStorage.getItem(META_KEY))||{}; }catch(e){ return {}; } }
+function metaSet(k,v){ const m=metaLoad(); m[k]=v; try{ localStorage.setItem(META_KEY,JSON.stringify(m)); }catch(e){} }
+function diasSemBackup(){ const u=metaLoad().ultimoBackup; if(!u) return null; return Math.max(0,Math.floor((Date.now()-Date.parse(u))/86400000)); }
+function temDados(){ return !!(state.notas.length||state.events.length||state.lembretes.length||state.mercado.length||state.varejo.length||(typeof finState!=="undefined"&&(finState.transacoes.length||finState.contas.length||finState.investimentos.length))); }
+function backupPendente(){
+  if(!temDados()) return false;
+  const adiado=metaLoad().backupAdiadoAte; if(adiado && todayStr()<=adiado) return false;
+  const d=diasSemBackup(); return d===null || d>=BACKUP_DIAS;
+}
+let armazenamentoPersistente=null;
+(function pedirPersistencia(){ try{ const s=navigator.storage; if(!s||!s.persist||!s.persisted) return; s.persisted().then(p=>p||s.persist()).then(ok=>{ armazenamentoPersistente=!!ok; }).catch(()=>{}); }catch(_){} })();
 
 function remember(kind,name){
   const h=state.history[kind];
@@ -1528,16 +1635,22 @@ function renderAgenda(){
   else { renderTimeGrid(); }
 }
 
-function renderAll(){ renderMercado(); renderVarejo(); renderRec(); renderAgenda(); renderLembretes(); renderFolders(); renderNotas(); renderAlert(); save(); }
+function renderAll(){ renderMercado(); renderVarejo(); renderRec(); renderAgenda(); renderLembretes(); renderFolders(); renderNotas(); renderAlert(); save(); renderHoje(); }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
 
 /* ---------- add handlers ---------- */
 /* ---------- aviso (toast) ---------- */
 let _toastT=null;
-function toast(msg){
+function toast(msg,acao){
   const el=$("toast"); if(!el) return;
-  el.textContent=msg; el.classList.add("show");
-  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove("show"),2900);
+  el.textContent=msg;
+  if(acao){
+    const b=document.createElement("button"); b.type="button"; b.className="toast-act"; b.textContent=acao.label;
+    b.onclick=()=>{ clearTimeout(_toastT); el.classList.remove("show"); acao.fn(); };
+    el.appendChild(b);
+  }
+  el.classList.toggle("com-acao",!!acao); el.classList.add("show");
+  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove("show"),acao?6000:2900);
 }
 
 /* ---------- categoria automática (offline, por palavras-chave) ---------- */
@@ -1743,7 +1856,7 @@ document.body.addEventListener("click",e=>{
     else if(act==="color"){ n.color=actEl.dataset.color==="none"?null:actEl.dataset.color; renderAll(); }
     else if(act==="copy"){ copyNote(n,actEl); }
     else if(act==="edit"){ openNoteSheet(n); }
-    else if(act==="del"){ askConfirm(`Excluir a nota${n.title?` "${n.title}"`:""}? Não dá pra desfazer.`,"Excluir",()=>{ if(openNoteId===n.id) openNoteId=null; state.notas=state.notas.filter(x=>x.id!==n.id); renderAll(); }); }
+    else if(act==="del"){ if(openNoteId===n.id) openNoteId=null; excluirNota(n); }
     return;
   }
   const alertBtn=e.target.closest("[data-act='got-alert']");
@@ -1875,6 +1988,7 @@ function applyView(){
   $("view-mercado").classList.toggle("show",currentGroup==="compras"&&currentSub==="mercado");
   $("view-varejo").classList.toggle("show",currentGroup==="compras"&&currentSub==="varejo");
   $("view-recorrentes").classList.toggle("show",currentGroup==="compras"&&currentSub==="recorrentes");
+  $("view-hoje").classList.toggle("show",currentGroup==="hoje");
   $("view-agenda").classList.toggle("show",currentGroup==="agenda");
   $("view-financeiro").classList.toggle("show",currentGroup==="financeiro");
   $("view-notas").classList.toggle("show",currentGroup==="notas");
@@ -1882,6 +1996,7 @@ function applyView(){
   $("agenda-fab").style.display=(currentGroup==="agenda")?"flex":"none";
   $("fin-fab").style.display=(currentGroup==="financeiro")?"flex":"none";
   if(currentGroup==="financeiro" && typeof renderFinanceiro==="function"){ renderFinanceiro(); finNavFit(); }
+  if(currentGroup==="hoje") renderHoje();
 }
 document.querySelectorAll(".tab").forEach(t=>{
   t.onclick=()=>{ currentGroup=t.dataset.group; applyView(); window.scrollTo({top:0,behavior:"smooth"}); };
@@ -2303,12 +2418,18 @@ $("noteSave").onclick=()=>{
 };
 $("noteDelete").onclick=()=>{
   if(!editingNote) return;
-  const alvo=editingNote;
-  askConfirm(`Excluir a nota${alvo.title?` "${alvo.title}"`:""}? Não dá pra desfazer.`,"Excluir",()=>{
-    state.notas=state.notas.filter(x=>x.id!==alvo.id);
-    $("noteScrim").classList.remove("show"); renderAll();
-  });
+  $("noteScrim").classList.remove("show");
+  excluirNota(editingNote);
 };
+/* Nota sai na hora e o aviso oferece Desfazer por 6 s (volta na mesma posição, com pasta, cor e fixação) */
+function excluirNota(n){
+  const i=state.notas.findIndex(x=>x.id===n.id); if(i<0) return;
+  const [removida]=state.notas.splice(i,1); renderAll();
+  toast(`Nota${removida.title?` "${removida.title.length>28?removida.title.slice(0,28)+"...":removida.title}"`:""} excluída.`,{label:"Desfazer",fn:()=>{
+    if(state.notas.some(x=>x.id===removida.id)) return;
+    state.notas.splice(Math.min(i,state.notas.length),0,removida); renderAll(); toast("Nota restaurada.");
+  }});
+}
 
 /* ---------- folders sheet ---------- */
 function renderFolderList(){
@@ -2354,20 +2475,33 @@ const FIN_DEF_CATS=[
   ["Salário","💰","receita","green"],["Freela","💼","receita","teal"],["Rendimentos","📈","receita","amber"],["Outros","➕","receita","gray"],
   ["Ajuste de saldo","⚖️","ajuste","gray"]
 ];
-function finCatsDefault(){ return FIN_DEF_CATS.map(([nome,icone,tipo,ck])=>({id:uid(),nome,icone,tipo,cor:CAT_COLORS[ck]||ck})); }
+function finCatsDefault(){ return FIN_DEF_CATS.map(([nome,icone,tipo,ck])=>({id:uid(),nome,icone,tipo,cor:CAT_COLORS[ck]||ck,orcamento:0})); }
 function finDefault(){ return { contas:[], cartoes:[], transacoes:[], recorrentes:[], categorias:finCatsDefault(), investimentos:[] }; }
 function finLoad(){
   try{ const raw=localStorage.getItem(FIN_KEY); if(raw){ const o=JSON.parse(raw);
     ["contas","cartoes","transacoes","recorrentes","categorias","investimentos"].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
     if(!o.categorias.length) o.categorias=finCatsDefault();
     if(!o.categorias.some(c=>c.tipo==="ajuste")) o.categorias.push({id:uid(),nome:"Ajuste de saldo",icone:"⚖️",tipo:"ajuste",cor:CAT_COLORS.gray});
+    finMigra(o);
     return o; } }catch(e){}
   return finDefault();
+}
+/* Campos novos de 2026-12: orcamento na categoria, fatura no pagamento de fatura, origem nos recorrentes */
+function finMigra(o){
+  o.categorias.forEach(c=>{ if(!(c.orcamento>0)) c.orcamento=0; });
+  o.recorrentes.forEach(r=>{ if(r.origemTipo!=="cartao") r.origemTipo="conta"; });
+  o.transacoes.forEach(t=>{
+    if(t.fatura!==undefined) return;
+    // pagamentos de fatura antigos: despesa na conta de pagamento com a descrição que pagarFatura gerava
+    const card=(t.tipo==="despesa"&&t.origemTipo==="conta")?o.cartoes.find(c=>c.contaPagamentoId===t.origemId&&(t.descricao==="Fatura "+c.nome||t.descricao==="Fatura "+esc(c.nome))):null;
+    t.fatura=card?{cartaoId:card.id,comp:null}:null;
+  });
+  return o;
 }
 let finState=finLoad();
 if(!localStorage.getItem(FIN_KEY)){ try{ localStorage.setItem(FIN_KEY,JSON.stringify(finState)); }catch(e){} }
 let finHide=false, editingConta=null, editingTx=null, contaColor=CAT_COLORS.blue, txTipo="despesa", txStatus="realizada";
-function finSave(){ try{ localStorage.setItem(FIN_KEY,JSON.stringify(finState)); }catch(e){} }
+function finSave(){ try{ localStorage.setItem(FIN_KEY,JSON.stringify(finState)); falhaAoSalvar(false); }catch(e){ falhaAoSalvar(true); } }
 
 /* dinheiro em centavos */
 function parseBRL(str){
@@ -2422,9 +2556,16 @@ function comprometido(){
       if(venc<=eom) t+=x.valor;
     }
   });
-  // recorrentes despesa não pagos cuja próxima data cai no período
-  finState.recorrentes.forEach(r=>{ if(r.ativo && r.tipo==="despesa" && (r.proximaData||"")<=eom) t+=r.valor; });
+  // recorrentes despesa não pagos: em conta pela próxima data; no cartão pelo vencimento da fatura em que vão cair
+  finState.recorrentes.forEach(r=>{ if(r.ativo && r.tipo==="despesa" && recVencimento(r)<=eom) t+=r.valor; });
   return t;
+}
+function recVencimento(r){
+  if(r.origemTipo==="cartao"){
+    const card=finState.cartoes.find(c=>c.id===r.origemId);
+    if(card) return faturaVenc(faturaComp(r.proximaData,card.diaFechamento),card.diaFechamento,card.diaVencimento);
+  }
+  return r.proximaData||"";
 }
 function disponivel(){ return saldoTotal()-comprometido(); }
 function patrimonio(){ return saldoTotal()+finState.investimentos.reduce((a,i)=>a+(i.valorAtual||0),0); }
@@ -2487,7 +2628,7 @@ function renderFinanceiro(){
   } else {
     $("fin-lancs").innerHTML=`<div class="fin-lancs">${txs.map(txRow).join("")}</div>`;
   }
-  renderCartoes(); renderRecs(); renderGraf(); renderInvest();
+  renderOrc(); renderCartoes(); renderRecs(); renderGraf(); renderInvest(); renderHoje();
 }
 function origemNome(t){
   if(t.origemTipo==="cartao"){ const c=finState.cartoes.find(x=>x.id===t.origemId); return c?c.nome:"Cartão"; }
@@ -2548,7 +2689,7 @@ $("contaDelete").onclick=()=>{
     const cartoesDaConta=finState.cartoes.filter(c=>c.contaPagamentoId===cid).map(c=>c.id);
     finState.transacoes=finState.transacoes.filter(t=>!((t.origemTipo==="conta"&&t.origemId===cid)||(t.origemTipo==="cartao"&&cartoesDaConta.includes(t.origemId))));
     finState.cartoes=finState.cartoes.filter(c=>c.contaPagamentoId!==cid);
-    finState.recorrentes=finState.recorrentes.filter(r=>r.origemId!==cid);
+    finState.recorrentes=finState.recorrentes.filter(r=>r.origemId!==cid && !(r.origemTipo==="cartao"&&cartoesDaConta.includes(r.origemId)));
     finState.contas=finState.contas.filter(c=>c.id!==cid);
     $("contaScrim").classList.remove("show"); finSave(); renderFinanceiro();
   });
@@ -2704,7 +2845,8 @@ function pagarFatura(cardId,comp){
   const total=txs.reduce((a,t)=>a+t.valor,0);
   const venc=faturaVenc(comp,card.diaFechamento,card.diaVencimento);
   const despCat=finState.categorias.find(c=>c.nome==="Assinaturas"&&c.tipo==="despesa")||finState.categorias.find(c=>c.tipo==="despesa");
-  finState.transacoes.push({ id:uid(), tipo:"despesa", valor:total, descricao:"Fatura "+esc(card.nome), categoriaId:despCat.id, data:venc, origemTipo:"conta", origemId:card.contaPagamentoId, status:"realizada", recorrenteId:null, parcela:null });
+  // fatura marca o pagamento: entra no saldo da conta, mas fica fora dos gastos por categoria (as compras já contaram)
+  finState.transacoes.push({ id:uid(), tipo:"despesa", valor:total, descricao:"Fatura "+card.nome, categoriaId:despCat.id, data:venc, origemTipo:"conta", origemId:card.contaPagamentoId, status:"realizada", recorrenteId:null, parcela:null, fatura:{cartaoId:card.id,comp} });
   txs.forEach(t=>{ t.status="realizada"; });
   finSave(); renderFinanceiro();
 }
@@ -2739,8 +2881,9 @@ $("cartaoSave").onclick=()=>{
 $("cartaoDelete").onclick=()=>{
   if(!editingCartao) return;
   const alvo=editingCartao;
-  askConfirm(`Excluir o cartão "${alvo.nome}"? Isso apaga também todas as compras e parcelas dele. Não dá pra desfazer.`,"Excluir",()=>{
+  askConfirm(`Excluir o cartão "${alvo.nome}"? Isso apaga também todas as compras, parcelas e recorrentes dele. Não dá pra desfazer.`,"Excluir",()=>{
     finState.transacoes=finState.transacoes.filter(t=>!(t.origemTipo==="cartao"&&t.origemId===alvo.id));
+    finState.recorrentes=finState.recorrentes.filter(r=>!(r.origemTipo==="cartao"&&r.origemId===alvo.id));
     finState.cartoes=finState.cartoes.filter(c=>c.id!==alvo.id);
     $("cartaoScrim").classList.remove("show"); finSave(); renderFinanceiro();
   });
@@ -2764,12 +2907,12 @@ function renderRecs(){
   const freqLbl={mensal:"mensal",semanal:"semanal",anual:"anual"};
   let html=`<div class="fin-total-card"><div class="t-lbl">Comprometido mensal com fixos</div><div class="t-val">${formatBRL(totalMensal,finHide)}</div></div>`;
   html+=recs.map(r=>{
-    const cat=catById(r.categoriaId), conta=finState.contas.find(c=>c.id===r.origemId);
+    const cat=catById(r.categoriaId), origem=recOrigemNome(r);
     const venceLogo=(r.proximaData||"")<=endOfMonthStr() && r.ativo;
     return `<div class="fin-listrow fin-lr-wrap${r.ativo?"":" paused"}">
       <div class="fin-lr-ic">${cat?cat.icone:"🔁"}</div>
       <div class="fin-lr-body"><div class="fin-lr-name">${esc(r.descricao)}${r.ativo?"":" (pausado)"}</div>
-        <div class="fin-lr-sub">${freqLbl[r.frequencia]} · próxima ${finDateBR(r.proximaData)}${conta?" · "+esc(conta.nome):""}</div></div>
+        <div class="fin-lr-sub">${freqLbl[r.frequencia]} · próxima ${finDateBR(r.proximaData)}${origem?" · "+esc(origem):""}</div></div>
       <div class="fin-lr-right"><div class="fin-lr-val ${r.tipo==="receita"?"pos":""}">${r.tipo==="receita"?"+":"-"}${formatBRL(r.valor,finHide)}</div></div>
       <div class="fin-lr-act fin-lr-actrow">
         ${r.ativo?`<button class="pay" data-recpay="${r.id}">marcar pago</button>`:""}
@@ -2787,22 +2930,44 @@ $("fin-recs").addEventListener("click",e=>{
 });
 function recMarcarPago(id){
   const r=finState.recorrentes.find(x=>x.id===id); if(!r) return;
-  finState.transacoes.push({ id:uid(), tipo:r.tipo, valor:r.valor, descricao:r.descricao, categoriaId:r.categoriaId, data:r.proximaData, origemTipo:r.origemTipo||"conta", origemId:r.origemId, status:"realizada", recorrenteId:r.id, parcela:null });
+  // no cartão a cobrança entra como prevista e vai para a fatura do ciclo; só vira realizada quando a fatura é paga
+  const noCartao=r.origemTipo==="cartao";
+  finState.transacoes.push({ id:uid(), tipo:r.tipo, valor:r.valor, descricao:r.descricao, categoriaId:r.categoriaId, data:r.proximaData, origemTipo:noCartao?"cartao":"conta", origemId:r.origemId, status:noCartao?"prevista":"realizada", recorrenteId:r.id, parcela:null });
   r.proximaData=proximaDataCalc(r,r.proximaData);
   finSave(); renderFinanceiro();
+  if(noCartao){ const c=finState.cartoes.find(x=>x.id===r.origemId); toast(`Lançado na fatura${c?" do "+c.nome:""}.`); }
 }
+function recOrigemNome(r){
+  if(r.origemTipo==="cartao"){ const c=finState.cartoes.find(x=>x.id===r.origemId); return c?c.nome+" (cartão)":""; }
+  const c=finState.contas.find(x=>x.id===r.origemId); return c?c.nome:"";
+}
+let recOrigem="conta";
+function fillRecCartoes(sel){ const cs=finState.cartoes.filter(c=>!c.arquivado); $("recCartao").innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join(""); if(sel) $("recCartao").value=sel; }
+function updateRecOrigemUI(){
+  const temCartao=finState.cartoes.some(c=>!c.arquivado), temConta=finState.contas.some(c=>!c.arquivada);
+  if(recTipo==="receita"||!temCartao) recOrigem="conta";
+  else if(!temConta) recOrigem="cartao";
+  $("recOrigemTipo").style.display=(recTipo==="receita"||!temCartao||!temConta)?"none":"";
+  document.querySelectorAll("#recOrigemTipo .seg").forEach(b=>b.classList.toggle("active",b.dataset.ro===recOrigem));
+  $("recContaRow").style.display=recOrigem==="conta"?"":"none";
+  $("recCartaoRow").style.display=recOrigem==="cartao"?"":"none";
+}
+document.querySelectorAll("#recOrigemTipo .seg").forEach(b=>b.onclick=()=>{ recOrigem=b.dataset.ro; updateRecOrigemUI(); });
 let editingRec2=null, recTipo="despesa";
 function fillRecCats(sel){ const cats=finState.categorias.filter(c=>c.tipo===recTipo); $("recCat").innerHTML=cats.map(c=>`<option value="${c.id}">${c.icone} ${esc(c.nome)}</option>`).join(""); if(sel) $("recCat").value=sel; }
 function fillRecContas(sel){ const cs=finState.contas.filter(c=>!c.arquivada); $("recConta").innerHTML=cs.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join(""); if(sel) $("recConta").value=sel; }
 function updateRecFreqUI(){ const f=$("recFreq").value; $("recDiaMesRow").style.display=(f==="mensal"||f==="anual")?"":"none"; $("recDiaSemRow").style.display=f==="semanal"?"":"none"; }
 function openRecSheet2(r){
   editingRec2=r||null;
-  $("recSheetTitle").textContent=r?"Editar recorrente":"Novo recorrente";
+  $("recSheetTitle2").textContent=r?"Editar recorrente":"Novo recorrente";
   recTipo=r?r.tipo:"despesa"; setSeg("recTipo","rt",recTipo);
   $("recDesc").value=r?r.descricao:"";
   $("recValor").value=r?centsInput(r.valor):"";
   fillRecCats(r?r.categoriaId:null);
-  fillRecContas(r?r.origemId:null);
+  recOrigem=(r&&r.origemTipo==="cartao")?"cartao":"conta";
+  fillRecContas(r&&recOrigem==="conta"?r.origemId:null);
+  fillRecCartoes(r&&recOrigem==="cartao"?r.origemId:null);
+  updateRecOrigemUI();
   $("recFreq").value=r?r.frequencia:"mensal";
   $("recDiaMes").value=r&&r.diaDoMes?r.diaDoMes:(r?1:(new Date().getDate()));
   $("recDiaSem").value=(r&&r.diaDaSemana!=null)?r.diaDaSemana:1;
@@ -2810,24 +2975,26 @@ function openRecSheet2(r){
   $("recDelete2").style.display=r?"":"none";
   $("recScrim2").classList.add("show");
 }
-document.querySelectorAll("#recTipo .seg").forEach(b=>b.onclick=()=>{ recTipo=b.dataset.rt; setSeg("recTipo","rt",recTipo); fillRecCats(); });
+document.querySelectorAll("#recTipo .seg").forEach(b=>b.onclick=()=>{ recTipo=b.dataset.rt; setSeg("recTipo","rt",recTipo); fillRecCats(); updateRecOrigemUI(); });
 $("recFreq").addEventListener("change",updateRecFreqUI);
 $("recScrim2").addEventListener("click",e=>{ if(e.target.id==="recScrim2") $("recScrim2").classList.remove("show"); });
-$("fin-add-rec").onclick=()=>{ if(finState.contas.filter(c=>!c.arquivada).length===0){ setFinPane("resumo"); return; } openRecSheet2(null); };
+$("fin-add-rec").onclick=()=>{ if(!finState.contas.some(c=>!c.arquivada)&&!finState.cartoes.some(c=>!c.arquivado)){ setFinPane("resumo"); return; } openRecSheet2(null); };
 $("recSave2").onclick=()=>{
   const desc=$("recDesc").value.trim(); if(!desc) return;
   const valor=parseBRL($("recValor").value); if(valor<=0) return;
   const freq=$("recFreq").value;
   const diaMes=Math.max(1,Math.min(31,parseInt($("recDiaMes").value||"1",10)||1));
   const diaSem=parseInt($("recDiaSem").value||"1",10);
+  const origemT=(recTipo==="despesa"&&recOrigem==="cartao")?"cartao":"conta", origemI=origemT==="cartao"?$("recCartao").value:$("recConta").value;
+  if(!origemI) return;
   // calcula proximaData a partir de hoje
   let prox;
   const t=new Date(), y=t.getFullYear(), m=t.getMonth();
   if(freq==="semanal"){ const today=t.getDay(); let add=(diaSem-today+7)%7; if(add===0) add=0; const d=new Date(t); d.setDate(t.getDate()+add); prox=dateStrOf(d); }
   else if(freq==="anual"){ let d=new Date(y,m,Math.min(diaMes,new Date(y,m+1,0).getDate())); if(d<t){ d=new Date(y+1,m,Math.min(diaMes,new Date(y+1,m+1,0).getDate())); } prox=dateStrOf(d); }
   else { const last=new Date(y,m+1,0).getDate(); let d=new Date(y,m,Math.min(diaMes,last)); if(dateStrOf(d)<todayStr()){ const nl=new Date(y,m+2,0).getDate(); d=new Date(y,m+1,Math.min(diaMes,nl)); } prox=dateStrOf(d); }
-  if(editingRec2){ Object.assign(editingRec2,{ descricao:desc, valor, tipo:recTipo, categoriaId:$("recCat").value, origemTipo:"conta", origemId:$("recConta").value, frequencia:freq, diaDoMes:diaMes, diaDaSemana:diaSem }); if(!editingRec2.proximaData) editingRec2.proximaData=prox; }
-  else { finState.recorrentes.push({ id:uid(), descricao:desc, valor, tipo:recTipo, categoriaId:$("recCat").value, origemTipo:"conta", origemId:$("recConta").value, frequencia:freq, diaDoMes:diaMes, diaDaSemana:diaSem, ativo:true, proximaData:prox, criadoEm:Date.now() }); }
+  if(editingRec2){ Object.assign(editingRec2,{ descricao:desc, valor, tipo:recTipo, categoriaId:$("recCat").value, origemTipo:origemT, origemId:origemI, frequencia:freq, diaDoMes:diaMes, diaDaSemana:diaSem }); if(!editingRec2.proximaData) editingRec2.proximaData=prox; }
+  else { finState.recorrentes.push({ id:uid(), descricao:desc, valor, tipo:recTipo, categoriaId:$("recCat").value, origemTipo:origemT, origemId:origemI, frequencia:freq, diaDoMes:diaMes, diaDaSemana:diaSem, ativo:true, proximaData:prox, criadoEm:Date.now() }); }
   $("recScrim2").classList.remove("show"); finSave(); renderFinanceiro();
 };
 $("recDelete2").onclick=()=>{ if(!editingRec2) return; finState.recorrentes=finState.recorrentes.filter(r=>r.id!==editingRec2.id); $("recScrim2").classList.remove("show"); finSave(); renderFinanceiro(); };
@@ -2887,7 +3054,8 @@ let grafYM=null;
 function ymNow(){ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"); }
 function ymShift(ym,delta){ let p=ym.split("-").map(Number),y=p[0],m=p[1]-1+delta; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+"-"+String(m+1).padStart(2,"0"); }
 function ymLabel(ym){ let p=ym.split("-").map(Number); return cap(new Date(p[0],p[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})); }
-function txInMonth(ym,tipo){ return finState.transacoes.filter(t=>t.tipo===tipo && (t.data||"").slice(0,7)===ym); }
+// pagamento de fatura fica de fora: as compras do cartão já contaram na própria categoria
+function txInMonth(ym,tipo){ return finState.transacoes.filter(t=>t.tipo===tipo && !t.fatura && (t.data||"").slice(0,7)===ym); }
 function polar(cx,cy,r,deg){ const a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
 function donutBlock(segs,total,centerSub,hide){
   segs=segs.filter(s=>s.value>0).sort((a,b)=>b.value-a.value);
@@ -2943,7 +3111,181 @@ function renderGraf(){
   $("graf-next").onclick=()=>{ grafYM=ymShift(grafYM,1); renderGraf(); };
 }
 
+/* ===== ORÇAMENTO POR CATEGORIA (mesmo cálculo do donut: despesas do mês sem pagamento de fatura) ===== */
+function gastoPorCategoria(ym){ const m={}; txInMonth(ym,"despesa").forEach(t=>{ m[t.categoriaId]=(m[t.categoriaId]||0)+t.valor; }); return m; }
+function orcamentoStatus(ym){
+  const g=gastoPorCategoria(ym||ymNow());
+  return finState.categorias.filter(c=>c.tipo==="despesa"&&c.orcamento>0)
+    .map(c=>{ const gasto=g[c.id]||0; return {cat:c,gasto,limite:c.orcamento,pct:Math.round(gasto/c.orcamento*100)}; })
+    .sort((a,b)=>b.pct-a.pct||a.cat.nome.localeCompare(b.cat.nome));
+}
+function orcNivel(pct){ return pct>100?"estourou":(pct>=80?"alto":""); }
+function orcRow(o,h){
+  const nv=orcNivel(o.pct), cor=nv==="estourou"?"var(--red)":(nv==="alto"?"var(--orange)":"var(--green)");
+  return `<div class="orc-row" data-k="orc" data-id="${o.cat.id}">
+    <div class="orc-top"><span class="orc-nm">${o.cat.icone} ${esc(o.cat.nome)}</span><span class="orc-vl ${nv}">${formatBRL(o.gasto,h)} de ${formatBRL(o.limite,h)}</span></div>
+    <div class="orc-bar"><i style="width:${Math.min(100,o.pct)}%;background:${cor}"></i></div>
+  </div>`;
+}
+function renderOrc(){
+  const box=$("fin-orc"); if(!box) return;
+  const ym=ymNow(), lst=orcamentoStatus(ym);
+  $("fin-orc-tit").textContent="Orçamento de "+ymLabel(ym).split(" ")[0].toLowerCase();
+  $("fin-orc-edit").textContent=lst.length?"Limites":"Definir limites";
+  box.innerHTML=lst.length
+    ? `<div class="hj-card"><div class="orc-list">${lst.map(o=>orcRow(o,finHide)).join("")}</div></div>`
+    : `<div class="hj-card"><div class="hj-vazio">Defina quanto quer gastar por mês em cada categoria e acompanhe aqui quanto já foi.</div></div>`;
+}
+function openOrcSheet(focoId){
+  const cats=finState.categorias.filter(c=>c.tipo==="despesa");
+  $("orcList").innerHTML=cats.map(c=>`<div class="orc-edit-row"><label for="orc-${c.id}">${c.icone} ${esc(c.nome)}</label><input class="field" id="orc-${c.id}" data-orc="${c.id}" inputmode="decimal" placeholder="sem limite" autocomplete="off" value="${c.orcamento>0?centsInput(c.orcamento):""}"></div>`).join("");
+  $("orcScrim").classList.add("show");
+  if(focoId){ const el=$("orc-"+focoId); if(el) setTimeout(()=>{ try{ el.focus(); }catch(_){} },60); }
+}
+$("fin-orc-edit").onclick=()=>openOrcSheet();
+$("fin-orc").addEventListener("click",e=>{ const r=e.target.closest("[data-k='orc']"); if(r) openOrcSheet(r.dataset.id); });
+$("orcSave").onclick=()=>{
+  document.querySelectorAll("#orcList [data-orc]").forEach(inp=>{ const c=catById(inp.dataset.orc); if(c){ const v=parseBRL(inp.value); c.orcamento=v>0?v:0; } });
+  $("orcScrim").classList.remove("show"); finSave(); renderFinanceiro();
+};
+$("orcScrim").addEventListener("click",e=>{ if(e.target.id==="orcScrim") $("orcScrim").classList.remove("show"); });
+
 /* =============== fim FINANCEIRO =============== */
+
+/* =============== HOJE e BUSCA =============== */
+function diasAte(ds){ return Math.round((parse(ds)-parse(todayStr()))/86400000); }
+function quandoTxt(ds){ const d=diasAte(ds); if(d<0) return d===-1?"ontem":`há ${-d} dias`; if(d===0) return "hoje"; if(d===1) return "amanhã"; return `em ${d} dias`; }
+function dataMais(dias){ const t=parse(todayStr()); t.setDate(t.getDate()+dias); return dateStrOf(t); }
+/* O que sai do bolso nos próximos dias: faturas abertas, recorrentes de despesa e despesas previstas em conta (atrasados incluídos) */
+function vencimentosProximos(dias){
+  const lim=dataMais(dias), out=[];
+  finState.cartoes.filter(c=>!c.arquivado).forEach(c=>faturasAbertas(c.id).forEach(f=>{ if(f.venc<=lim) out.push({k:"fatura",id:c.id,nome:"Fatura "+c.nome,data:f.venc,valor:f.total,sub:"cartão"}); }));
+  finState.recorrentes.filter(r=>r.ativo&&r.tipo==="despesa"&&(r.proximaData||"")<=lim).forEach(r=>out.push({k:"recfin",id:r.id,nome:r.descricao,data:r.proximaData,valor:r.valor,sub:recOrigemNome(r)}));
+  finState.transacoes.filter(t=>t.tipo==="despesa"&&t.status==="prevista"&&t.origemTipo==="conta"&&(t.data||"")<=lim).forEach(t=>out.push({k:"tx",id:t.id,nome:t.descricao,data:t.data,valor:t.valor,sub:origemNome(t)}));
+  return out.sort((a,b)=>a.data.localeCompare(b.data));
+}
+function lembretesDeHoje(){
+  const t=todayStr();
+  return state.lembretes.filter(l=>!l.done&&l.date&&l.date<=t)
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"99").localeCompare(b.time||"99")||(b.importance||3)-(a.importance||3));
+}
+function hjCard(titulo,linkK,linkId,linkTxt,corpo,extra){ return `<div class="hj-card${extra||""}"><div class="hj-head"><h3>${titulo}</h3>${linkK?`<button class="hj-link" data-k="${linkK}" data-id="${linkId}">${linkTxt}</button>`:""}</div>${corpo}</div>`; }
+function renderHoje(){
+  const box=$("hojeCards"); if(!box) return;
+  $("hojeData").textContent=cap(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}));
+  const q=$("busca").value.trim();
+  if(mercNorm(q).length>=2){ box.hidden=true; $("buscaRes").hidden=false; $("buscaRes").innerHTML=renderBusca(q); return; }
+  $("buscaRes").hidden=true; box.hidden=false;
+  const h=finHide, hoje=todayStr(); let html="";
+  if(_falhaSalvar){
+    html+=`<div class="hj-card hj-aviso erro"><div class="hj-head"><h3>Alterações não salvas</h3></div><p>O aparelho recusou gravar seus dados (pode ser falta de espaço). Exporte um backup agora para não perder o que fez.</p><div class="hj-acts"><button class="pri" data-k="backup">Exportar backup</button></div></div>`;
+  } else if(backupPendente()){
+    const d=diasSemBackup();
+    html+=`<div class="hj-card hj-aviso"><div class="hj-head"><h3>Hora do backup</h3></div><p>${d===null?"Você ainda não fez nenhum backup neste aparelho.":`Seu último backup foi há ${d} dias.`} Seus dados vivem só aqui: se o aparelho apagar ou sumir, o backup é o que salva.</p><div class="hj-acts"><button class="pri" data-k="backup">Fazer backup</button><button data-k="adiar">Lembrar em 3 dias</button></div></div>`;
+  }
+  // agenda
+  const evs=eventsOnDate(hoje);
+  html+=hjCard("Agenda","ir","agenda","abrir",evs.length?`<div class="hj-list">${evs.map(ev=>`<div class="hj-row${ev.done?" feito":""}" data-k="evento" data-id="${ev.id}"><span class="hj-dot" style="background:${catColor(ev.categoryId)}"></span><div class="hj-main"><div class="hj-tit">${esc(ev.title)}</div><div class="hj-sub">${esc(catName(ev.categoryId))}</div></div><div class="hj-side">${ev.allDay?"dia todo":esc(ev.start||"")}</div></div>`).join("")}</div>`:`<div class="hj-vazio">Nada na agenda hoje.</div>`);
+  // lembretes
+  const lems=lembretesDeHoje();
+  html+=hjCard("Lembretes","ir","lembretes","abrir",lems.length?`<div class="hj-list">${lems.slice(0,8).map(l=>{ const atr=l.date<hoje; return `<div class="hj-row" data-k="lem" data-id="${l.id}"><button class="hj-check" data-k="lemok" data-id="${l.id}" aria-label="concluir"></button><div class="hj-main"><div class="hj-tit">${esc(l.title)}</div><div class="hj-sub">${atr?`<span class="hj-atraso">atrasado</span> · ${quandoTxt(l.date)}`:"hoje"}${l.time?" · "+l.time:""}</div></div><span class="hj-dot" style="background:${PRIO_COLORS[l.importance||3]}"></span></div>`; }).join("")}</div>${lems.length>8?`<div class="hj-mais">e mais ${lems.length-8}</div>`:""}`:`<div class="hj-vazio">Nenhum lembrete para hoje.</div>`);
+  // financeiro: vencimentos e orçamento
+  if(finState.contas.length||finState.cartoes.length){
+    const vs=vencimentosProximos(7);
+    html+=hjCard("A pagar em 7 dias","ir","financeiro","abrir",vs.length?`<div class="hj-list">${vs.map(v=>{ const atr=v.data<hoje; return `<div class="hj-row" data-k="${v.k}" data-id="${v.id}"><div class="hj-main"><div class="hj-tit">${esc(v.nome)}</div><div class="hj-sub">${atr?`<span class="hj-atraso">${quandoTxt(v.data)}</span>`:quandoTxt(v.data)}${v.sub?" · "+esc(v.sub):""}</div></div><div class="hj-side">${formatBRL(v.valor,h)}</div></div>`; }).join("")}</div>`:`<div class="hj-vazio">Nada vencendo nos próximos 7 dias.</div>`);
+    const orc=orcamentoStatus(ymNow()).filter(o=>o.pct>=80);
+    if(orc.length) html+=hjCard("Orçamento no limite","ir","financeiro","abrir",`<div class="orc-list">${orc.map(o=>orcRow(o,h)).join("")}</div>`);
+  }
+  // compras
+  const nm=state.mercado.filter(i=>!i.done).length, nv=state.varejo.filter(i=>!i.done).length;
+  if(nm||nv) html+=hjCard("Compras","ir","compras","abrir",`<div class="hj-list"><div class="hj-row" data-k="ir" data-id="compras"><div class="hj-main"><div class="hj-tit">${[nm?`${nm} ${nm===1?"item":"itens"} no mercado`:"",nv?`${nv} no varejo`:""].filter(Boolean).join(" · ")}</div></div></div></div>`);
+  box.innerHTML=html;
+}
+function trecho(s){ const t=String(s||"").replace(/\s+/g," ").trim(); return t.length>70?t.slice(0,70)+"...":t; }
+/* Busca em tudo, sem diferença de acento ou maiúscula (mesma normalização das compras) */
+function buscar(q){
+  const n=mercNorm(q), has=s=>mercNorm(s).includes(n), grupos=[];
+  const add=(titulo,itens)=>{ if(itens.length) grupos.push({titulo,itens}); };
+  add("Notas",state.notas.filter(x=>has(x.title)||has(x.body)).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(x=>({k:"nota",id:x.id,tit:x.title||trecho(x.body),sub:x.title?trecho(x.body):""})));
+  add("Agenda",state.events.filter(x=>has(x.title)||has(x.notes)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(x=>({k:"evento",id:x.id,tit:x.title,sub:finDateBR(x.date)+(x.repeat&&x.repeat!=="none"?" · repete":"")})));
+  add("Lembretes",state.lembretes.filter(x=>has(x.title)||has(x.notes)).sort((a,b)=>(a.done-b.done)).map(x=>({k:"lem",id:x.id,tit:x.title,sub:(x.done?"concluído":"")+(x.date?(x.done?" · ":"")+finDateBR(x.date):"")})));
+  add("Compras",[...state.mercado.filter(x=>has(x.name)).map(x=>({k:"merc",id:x.id,tit:x.name,sub:"Mercado"+(x.done?" · comprado":"")})),
+    ...state.varejo.filter(x=>has(x.name)||has(x.note)).map(x=>({k:"ir",id:"compras:varejo",tit:x.name,sub:"Varejo"+(x.done?" · comprado":"")})),
+    ...state.recorrentes.filter(x=>has(x.name)).map(x=>({k:"reccompra",id:x.id,tit:x.name,sub:"Recorrente de compras"}))]);
+  add("Lançamentos",finState.transacoes.filter(t=>has(t.descricao)).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).map(t=>({k:"tx",id:t.id,tit:t.descricao,sub:finDateBR(t.data)+" · "+origemNome(t),side:(t.tipo==="receita"?"+":"-")+formatBRL(t.valor,finHide)})));
+  add("Financeiro",[...finState.contas.filter(c=>has(c.nome)||has(c.instituicao)).map(c=>({k:"conta",id:c.id,tit:c.nome,sub:"Conta"})),
+    ...finState.cartoes.filter(c=>has(c.nome)||has(c.bandeira)).map(c=>({k:"cartao",id:c.id,tit:c.nome,sub:"Cartão"})),
+    ...finState.recorrentes.filter(r=>has(r.descricao)).map(r=>({k:"recfin",id:r.id,tit:r.descricao,sub:"Recorrente · "+recOrigemNome(r)})),
+    ...finState.investimentos.filter(i=>has(i.nome)||has(i.instituicao)).map(i=>({k:"inv",id:i.id,tit:i.nome,sub:"Investimento"}))]);
+  return grupos;
+}
+function renderBusca(q){
+  const gs=buscar(q), MAX=6;
+  if(!gs.length) return `<div class="hj-card"><div class="hj-vazio">Nada encontrado para "${esc(q)}".</div></div>`;
+  return gs.map(g=>hjCard(`${g.titulo} <span class="count">${g.itens.length}</span>`,"","","",`<div class="hj-list">${g.itens.slice(0,MAX).map(it=>`<div class="hj-row" data-k="${it.k}" data-id="${it.id}"><div class="hj-main"><div class="hj-tit">${esc(it.tit||"(sem título)")}</div>${it.sub?`<div class="hj-sub">${esc(it.sub)}</div>`:""}</div>${it.side?`<div class="hj-side">${esc(it.side)}</div>`:""}</div>`).join("")}</div>${g.itens.length>MAX?`<div class="hj-mais">e mais ${g.itens.length-MAX}; refine a busca</div>`:""}`)).join("");
+}
+function irPara(grupo,sub){
+  currentGroup=grupo;
+  if(grupo==="compras"&&sub) currentSub=sub;
+  if(grupo==="agenda"){ selectedDate=todayStr(); const t=new Date(); viewYear=t.getFullYear(); viewMonth=t.getMonth(); }
+  applyView();
+  if(grupo==="agenda") renderAgenda();
+  if(grupo==="financeiro"&&sub) setFinPane(sub);
+  window.scrollTo({top:0});
+}
+function abrirItem(k,id){
+  const acha=(arr)=>arr.find(x=>x.id===id);
+  let o;
+  switch(k){
+    case "nota": if((o=acha(state.notas))) openNoteSheet(o); break;
+    case "evento": if((o=acha(state.events))) openEventSheet(o); break;
+    case "lem": if((o=acha(state.lembretes))) openLemSheet(o); break;
+    case "lemok": if((o=acha(state.lembretes))){ o.done=true; renderAll(); toast("Lembrete concluído.",{label:"Desfazer",fn:()=>{ o.done=false; renderAll(); }}); } break;
+    case "merc": if((o=acha(state.mercado))) openMItemSheet(o); break;
+    case "reccompra": if((o=acha(state.recorrentes))) openRecSheet(o); break;
+    case "tx": if((o=acha(finState.transacoes))) openTxSheet(o); break;
+    case "conta": if((o=acha(finState.contas))) openContaSheet(o); break;
+    case "cartao": if((o=acha(finState.cartoes))) openCartaoSheet(o); break;
+    case "recfin": if((o=acha(finState.recorrentes))) openRecSheet2(o); break;
+    case "inv": if((o=acha(finState.investimentos))) openInvSheet(o); break;
+    case "fatura": irPara("financeiro","cartoes"); break;
+    case "orc": openOrcSheet(id); break;
+    case "backup": $("btnExport").click(); break;
+    case "adiar": metaSet("backupAdiadoAte",dataMais(3)); renderHoje(); break;
+    case "ir": { const [g,s]=String(id).split(":"); irPara(g,s); break; }
+  }
+}
+["hojeCards","buscaRes"].forEach(bid=>$(bid).addEventListener("click",e=>{
+  const el=e.target.closest("[data-k]"); if(!el) return;
+  e.stopPropagation(); abrirItem(el.dataset.k,el.dataset.id);
+}));
+$("busca").addEventListener("input",renderHoje);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&currentGroup==="hoje") renderHoje(); });
+
+/* =============== AJUSTES: estado do backup =============== */
+function antesImport(){ try{ const c=JSON.parse(localStorage.getItem(ANTES_IMP_KEY)); return (c&&c.principal&&c.financeiro)?c:null; }catch(_){ return null; } }
+function dataHoraBR(iso){ const d=new Date(iso); return finDateBR(dateStrOf(d))+" às "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function renderAjustes(){
+  const d=diasSemBackup(), u=metaLoad().ultimoBackup, c=antesImport();
+  let s=u?`Último backup neste aparelho: ${finDateBR(dateStrOf(new Date(u)))} (${d===0?"hoje":d===1?"ontem":"há "+d+" dias"}).`:"Nenhum backup feito neste aparelho ainda.";
+  if(_falhaSalvar) s="A última alteração NÃO foi salva no aparelho. Exporte um backup agora. "+s;
+  if(armazenamentoPersistente===true) s+=" O navegador marcou seus dados como persistentes: não apaga para liberar espaço.";
+  else if(armazenamentoPersistente===false) s+=" O navegador não garantiu que não vai apagar os dados para liberar espaço; o backup é a sua proteção.";
+  if(c) s+=` Guardei uma cópia dos dados de antes da importação de ${dataHoraBR(c.em)}.`;
+  $("setStatus").textContent=s;
+  $("setUndoImp").style.display=c?"":"none";
+}
+$("btnUndoImport").onclick=()=>{
+  const c=antesImport(); if(!c){ toast("Não há importação para desfazer."); renderAjustes(); return; }
+  askConfirm(`Voltar aos dados de antes da importação de ${dataHoraBR(c.em)}? O que veio do arquivo importado será substituído.`,"Voltar",()=>{
+    try{ localStorage.setItem(KEY,JSON.stringify(c.principal)); localStorage.setItem(FIN_KEY,JSON.stringify(c.financeiro)); localStorage.removeItem(ANTES_IMP_KEY); }
+    catch(_){ toast("Não consegui restaurar agora. Tente de novo."); return; }
+    toast("Dados restaurados. Recarregando o app...");
+    setTimeout(()=>{ try{ location.reload(); }catch(_){} },700);
+  });
+};
+// a cópia de antes da importação ocupa espaço: some sozinha depois de 30 dias
+(function limpaAntesImport(){ const c=antesImport(); if(c && Date.now()-Date.parse(c.em)>30*86400000){ try{ localStorage.removeItem(ANTES_IMP_KEY); }catch(_){} } })();
 
 /* ---------- confirmação destrutiva ---------- */
 let _confirmCb=null;
@@ -2993,7 +3335,7 @@ $("miDelete").onclick=()=>{ if(!editingMItem) return; state.mercado=state.mercad
 $("n-search").addEventListener("input",()=>renderNotas());
 
 /* ---------- ajustes + backup (exportar/importar) ---------- */
-$("open-settings").onclick=()=>$("setScrim").classList.add("show");
+$("open-settings").onclick=()=>{ renderAjustes(); $("setScrim").classList.add("show"); };
 $("setScrim").addEventListener("click",e=>{ if(e.target.id==="setScrim") $("setScrim").classList.remove("show"); });
 function buildBackupPayload(){ save(); finSave(); return { app:"orbita", formato:1, exportadoEm:new Date().toISOString(), dados:{ principal:state, financeiro:finState } }; }
 $("btnExport").onclick=()=>{
@@ -3003,6 +3345,8 @@ $("btnExport").onclick=()=>{
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="orbita-backup-"+todayStr()+".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(_){} },1500);
+    metaSet("ultimoBackup",new Date().toISOString()); metaSet("backupAdiadoAte",null);
+    renderAjustes(); renderHoje();
     toast("Backup exportado. Guarde o .json em local seguro.");
   }catch(_){ toast("Não consegui gerar o arquivo neste navegador."); }
 };
@@ -3015,9 +3359,12 @@ $("impFile").addEventListener("change",()=>{
     $("impFile").value="";
     const okFmt=data && data.app==="orbita" && data.dados && typeof data.dados.principal==="object" && typeof data.dados.financeiro==="object";
     if(!okFmt){ toast("Arquivo inválido: não parece um backup do órbita."); return; }
-    askConfirm("Importar este backup? Isso substitui TODOS os dados atuais do app pelos do arquivo.","Importar",()=>{
-      try{ localStorage.setItem(KEY,JSON.stringify(data.dados.principal)); }catch(_){}
-      try{ localStorage.setItem(FIN_KEY,JSON.stringify(data.dados.financeiro)); }catch(_){}
+    askConfirm("Importar este backup? Isso substitui todos os dados atuais pelos do arquivo. Guardo uma cópia do que está aqui agora para você poder desfazer em Ajustes.","Importar",()=>{
+      // rede de segurança: sem conseguir guardar a cópia de agora, não importa
+      try{ localStorage.setItem(ANTES_IMP_KEY,JSON.stringify({em:new Date().toISOString(),principal:state,financeiro:finState})); }
+      catch(_){ toast("Sem espaço para guardar uma cópia dos dados atuais. Exporte um backup antes de importar."); return; }
+      try{ localStorage.setItem(KEY,JSON.stringify(data.dados.principal)); localStorage.setItem(FIN_KEY,JSON.stringify(data.dados.financeiro)); }
+      catch(_){ save(); finSave(); setTimeout(()=>toast("Não consegui gravar o backup no aparelho. Seus dados atuais continuam como estavam."),0); return; }
       toast("Backup importado. Recarregando o app...");
       setTimeout(()=>{ try{ location.reload(); }catch(_){} },700);
     });

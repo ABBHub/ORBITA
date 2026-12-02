@@ -40,6 +40,11 @@ module.exports = async (t, { ROOT, HTML }) => {
   const linksHead = [...HTML.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m => m[1]);
   await t.ok("head: manifest e ícones linkados existem", () => linksHead.every(h => fs.existsSync(path.join(ROOT, h))));
 
+  // id repetido faz $(id) pegar o elemento errado em silêncio (já trocou o título do sheet de recorrente)
+  const idsHtml = [...HTML.slice(0, HTML.indexOf("<script>")).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const repetidos = idsHtml.filter((id, i) => idsHtml.indexOf(id) !== i);
+  await t.ok("nenhum id repetido no HTML" + (repetidos.length ? " (" + repetidos.join(",") + ")" : ""), () => repetidos.length === 0);
+
   // Memória do projeto: o André cita pendências pelo número, então número nunca se repete nem é reaproveitado
   const claude = fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf-8");
   const secao = titulo => { const i = claude.indexOf("\n## " + titulo); if (i < 0) return ""; const f = claude.indexOf("\n## ", i + 4); return claude.slice(i, f < 0 ? undefined : f); };

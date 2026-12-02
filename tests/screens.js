@@ -45,30 +45,40 @@ function popular() {
 
   tab("lembretes");
   ["Pagar boleto do condomínio", "Ligar pro banco", "Renovar CNH"].forEach(n => { $("lem-name").value = n; click($("lem-add")); });
+  // um lembrete atrasado (ontem) para a tela Hoje
+  const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+  click(document.querySelectorAll("#lem-list .lem-title")[2]); $("lemDate").value = ontem.getFullYear() + "-" + pad(ontem.getMonth() + 1) + "-" + pad(ontem.getDate()); click($("lemSave"));
 
   tab("financeiro");
   click($("fin-add-conta")); $("contaNome").value = "Nubank"; $("contaInst").value = "Nu"; $("contaSaldoIni").value = "5000"; click($("contaSave"));
-  const tx = (tipo, valor, desc, status, origem, parcelas) => {
+  const tx = (tipo, valor, desc, status, origem, parcelas, cat) => {
     click($("fin-fab"));
     click(qs(`#txTipo .seg[data-tt="${tipo}"]`));
+    if (cat) { const o = [...$("txCat").options].find(o => o.textContent.includes(cat)); if (o) $("txCat").value = o.value; }
     if (origem === "cartao") click(qs('#txOrigemTipo .seg[data-ot="cartao"]')); else click(qs(`#txStatus .seg[data-ts="${status}"]`));
     $("txValor").value = valor; $("txDesc").value = desc;
     if (parcelas) $("txParcelas").value = parcelas;
     click($("txSave"));
   };
   tx("receita", "7500", "Salário", "realizada");
-  tx("despesa", "320", "Mercado", "realizada");
-  tx("despesa", "180", "Conta de luz", "prevista");
+  tx("despesa", "320", "Mercado", "realizada", null, null, "Alimentação");
+  tx("despesa", "180", "Conta de luz", "prevista", null, null, "Moradia");
   click(qs('#fin-nav .fseg[data-fseg="cartoes"]'));
   click($("fin-add-cartao")); $("cartaoNome").value = "Roxinho"; $("cartaoLimite").value = "8000"; $("cartaoFech").value = "5"; $("cartaoVenc").value = "12"; click($("cartaoSave"));
-  tx("despesa", "2400", "Notebook", null, "cartao", "6");
+  tx("despesa", "2400", "Notebook", null, "cartao", "6", "Educação");
+  tx("despesa", "95", "Cinema", null, "cartao", null, "Lazer");
   click(qs('#fin-nav .fseg[data-fseg="recorrentes"]'));
   click($("fin-add-rec")); $("recDesc").value = "Aluguel"; $("recValor").value = "1300"; click($("recSave2"));
-  click($("fin-add-rec")); $("recDesc").value = "Netflix"; $("recValor").value = "55,90"; click($("recSave2"));
+  click($("fin-add-rec")); $("recDesc").value = "Netflix"; $("recValor").value = "55,90"; click(qs('#recOrigemTipo .seg[data-ro="cartao"]')); click($("recSave2"));
   click(qs('#fin-nav .fseg[data-fseg="investir"]'));
   [["Tesouro Selic", "renda_fixa", "10000", "10800"], ["ITSA4", "acoes", "3000", "2850"], ["HGLG11", "fii", "2000", "2150"]]
     .forEach(([n, c, a, v]) => { click($("fin-add-inv")); $("invNome").value = n; $("invClasse").value = c; $("invAplicado").value = a; $("invAtual").value = v; click($("invSave")); });
   click(qs('#fin-nav .fseg[data-fseg="resumo"]'));
+  // orçamento: Alimentação perto do limite, Lazer estourado, Educação folgada
+  click($("fin-orc-edit"));
+  const lim = (nome, v) => { const r = [...document.querySelectorAll("#orcList .orc-edit-row")].find(x => x.textContent.includes(nome)); if (r) r.querySelector("input").value = v; };
+  lim("Alimentação", "400"); lim("Lazer", "80"); lim("Educação", "1000");
+  click($("orcSave"));
 }
 
 /* Inspeção automática de problemas de layout. Roda dentro da página. */
@@ -108,6 +118,7 @@ function inspecionar() {
     const shot = async (nome, prep) => {
       if (prep) { await page.evaluate(prep); await page.waitForTimeout(120); }
       await page.evaluate(() => document.getElementById("toast").classList.remove("show")); // aviso temporário do preenchimento
+      await page.waitForTimeout(250); // espera o aviso terminar de sumir
       await page.screenshot({ path: path.join(dir, nome + ".png") });
       const avisos = await page.evaluate(inspecionar);
       totalAvisos += avisos.length;
@@ -117,6 +128,9 @@ function inspecionar() {
     const tab = g => `document.querySelector('.tab[data-group="${g}"]').click(); window.scrollTo(0,0)`;
     const fin = p => `document.querySelector('.tab[data-group="financeiro"]').click(); document.querySelector('#fin-nav .fseg[data-fseg="${p}"]').click(); window.scrollTo(0,0)`;
 
+    await shot("00-hoje", tab("hoje"));
+    await shot("00-hoje-busca", "document.getElementById('busca').value='ban'; document.getElementById('busca').dispatchEvent(new Event('input'))");
+    await page.evaluate("document.getElementById('busca').value=''; document.getElementById('busca').dispatchEvent(new Event('input'))");
     await shot("01-agenda-mes", tab("agenda") + "; document.querySelector('#cal-views .seg[data-calview=\"month\"]').click()");
     await shot("02-agenda-semana", "document.querySelector('#cal-views .seg[data-calview=\"week\"]').click()");
     await shot("03-agenda-dia", "document.querySelector('#cal-views .seg[data-calview=\"day\"]').click()");
@@ -132,6 +146,11 @@ function inspecionar() {
     await shot("12-sheet-lancamento", fin("resumo") + "; document.getElementById('fin-fab').click()");
     await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
     await shot("13-ajustes", "document.getElementById('open-settings').click()");
+    await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
+    await shot("14-orcamento-resumo", fin("resumo") + "; document.getElementById('fin-orc').scrollIntoView()");
+    await shot("15-orcamento-limites", "document.getElementById('fin-orc-edit').click()");
+    await page.evaluate("document.querySelectorAll('.scrim.show').forEach(s=>s.classList.remove('show'))");
+    await shot("16-recorrente-cartao", fin("recorrentes") + "; document.querySelector('#fin-recs [data-recedit]:last-of-type') && [...document.querySelectorAll('#fin-recs [data-recedit]')].pop().click()");
 
     if (erros.length) { totalAvisos += erros.length; console.log(`${w}px  ERROS DE SCRIPT: ` + erros.join(" | ")); }
     await page.close();
@@ -143,6 +162,10 @@ function inspecionar() {
     fs.mkdirSync(dir, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1 });
     await page.goto("file://" + path.join(ROOT, "index.html"));
+    const barra = await page.evaluate(() => ({ rola: document.documentElement.scrollWidth > 321, cortadas: [...document.querySelectorAll(".tab span:first-of-type")].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent) }));
+    await page.screenshot({ path: path.join(dir, "barra-de-abas.png"), clip: { x: 0, y: 560, width: 320, height: 80 } });
+    if (barra.rola || barra.cortadas.length) { totalAvisos++; console.log("320px  barra de abas: " + (barra.rola ? "rolagem horizontal " : "") + barra.cortadas.join(", ")); }
+    else console.log("320px  barra-de-abas           ok");
     const r = await page.evaluate(() => {
       document.querySelector('.tab[data-group="financeiro"]').click();
       const n = document.getElementById("fin-nav"), antes = n.classList.contains("mais-dir");

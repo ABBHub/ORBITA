@@ -1,4 +1,4 @@
-/* Exclusões com confirmação (conta em cascata, cartão) e backup exportar/importar. */
+/* Exclusões com confirmação (conta em cascata, cartão), backup exportar/importar e proteção dos dados. */
 module.exports = async (t, { boot, sleep }) => {
   const h = await boot();
   const { w, $, q, click, change, FIN, finPane, novaConta, novoLancamento } = h;
@@ -44,6 +44,10 @@ module.exports = async (t, { boot, sleep }) => {
     w.HTMLAnchorElement.prototype.click = orig;
     return /^orbita-backup-\d{4}-\d{2}-\d{2}\.json$/.test(baixado || "") && /Backup exportado/.test(h.toastText());
   });
+  await t.ok("exportar registra o último backup e Ajustes mostra (hoje)", () => {
+    const m = JSON.parse(w.localStorage.getItem("orbita.meta") || "{}");
+    return m.ultimoBackup && m.ultimoBackup.slice(0, 10) === new Date().toISOString().slice(0, 10) && /Último backup neste aparelho: .*\(hoje\)/.test($("setStatus").textContent);
+  });
 
   const importar = async conteudo => {
     const f = new w.File([conteudo], "b.json", { type: "application/json" });
@@ -61,4 +65,56 @@ module.exports = async (t, { boot, sleep }) => {
   click($("confirmOk")); await sleep(40);
   await t.ok("confirmar grava os dados principais", () => (w.localStorage.getItem("orbita.v1") || "").includes("MARCA_IMPORT_OK"));
   await t.ok("confirmar grava o financeiro", () => FIN().contas.some(c => c.nome === "Importada"));
+
+  /* Rede de segurança da importação */
+  const semMarca = () => !(w.localStorage.getItem("orbita.v1") || "").includes("MARCA_IMPORT_OK");
+  await t.ok("importar guardou cópia dos dados de antes (sem o que veio do arquivo)", () => {
+    const c = JSON.parse(w.localStorage.getItem("orbita.antesImport") || "null");
+    return c && c.em && c.principal && c.financeiro && !JSON.stringify(c.principal).includes("MARCA_IMPORT_OK");
+  });
+  await t.ok("Ajustes oferece Desfazer importação", () => { click($("open-settings")); return $("setUndoImp").style.display === "" && /antes da importação/.test($("setStatus").textContent); });
+  await t.ok("Desfazer importação volta aos dados de antes e apaga a cópia", () => {
+    click($("btnUndoImport")); click($("confirmOk"));
+    return semMarca() && !w.localStorage.getItem("orbita.antesImport") && !FIN().contas.some(c => c.nome === "Importada");
+  });
+
+  const realSet = w.Storage.prototype.setItem;
+  const falharEm = chave => { w.Storage.prototype.setItem = function (k, v) { if (chave === "*" || k === chave) throw new w.DOMException("cheio", "QuotaExceededError"); return realSet.call(this, k, v); }; };
+  const normal = () => { w.Storage.prototype.setItem = realSet; };
+
+  falharEm("orbita.antesImport");
+  await importar(JSON.stringify(payload)); click($("confirmOk")); await sleep(20);
+  normal();
+  await t.ok("sem espaço para a cópia de segurança, não importa", () => /Sem espaço/.test(h.toastText()) && semMarca());
+
+  falharEm("orbita_financeiro");
+  await importar(JSON.stringify(payload)); click($("confirmOk")); await sleep(20);
+  normal();
+  await t.ok("falha ao gravar o importado mantém os dados atuais", () => /Não consegui gravar o backup/.test(h.toastText()) && semMarca());
+
+  /* Gravação que falha não passa em silêncio (o caso acima deixou uma falha pendente: grava normal para zerar) */
+  w.save(); w.finSave();
+  h.tab("compras");
+  falharEm("*");
+  h.addMercado("Sabão"); await sleep(10);
+  await t.ok("falha ao salvar avisa, por cima do aviso da categoria automática", () => /Não consegui salvar no aparelho/.test(h.toastText()));
+  await t.ok("tela Hoje mostra o alerta enquanto não salvar", () => { h.tab("hoje"); return /Alterações não salvas/.test($("hojeCards").textContent); });
+  normal();
+  h.tab("compras"); h.addMercado("Detergente");
+  await t.ok("voltando a gravar, o alerta some", () => { h.tab("hoje"); return !/Alterações não salvas/.test($("hojeCards").textContent) && (w.localStorage.getItem("orbita.v1") || "").includes("Detergente"); });
+
+  /* Lembrete de backup */
+  const meta = o => w.localStorage.setItem("orbita.meta", JSON.stringify(o));
+  const diasAtras = n => new Date(Date.now() - n * 86400000).toISOString();
+  meta({ ultimoBackup: diasAtras(20) }); h.tab("agenda"); h.tab("hoje");
+  await t.ok("backup de 20 dias atrás: Hoje lembra", () => /Hora do backup/.test($("hojeCards").textContent) && /há 20 dias/.test($("hojeCards").textContent));
+  await t.ok("Lembrar em 3 dias some com o aviso e registra o adiamento", () => {
+    click(q('#hojeCards [data-k="adiar"]'));
+    const m = JSON.parse(w.localStorage.getItem("orbita.meta"));
+    return !/Hora do backup/.test($("hojeCards").textContent) && m.backupAdiadoAte === w.dataMais(3);
+  });
+  meta({ ultimoBackup: diasAtras(5) }); h.tab("agenda"); h.tab("hoje");
+  await t.ok("backup de 5 dias atrás: sem aviso", () => !/Hora do backup/.test($("hojeCards").textContent));
+  meta({}); h.tab("agenda"); h.tab("hoje");
+  await t.ok("nunca fez backup e tem dados: avisa", () => /ainda não fez nenhum backup/.test($("hojeCards").textContent));
 };

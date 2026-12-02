@@ -4,9 +4,9 @@ module.exports = async (t, { boot }) => {
   const { $, q, qa, click, tab } = h;
 
   await t.ok("boot sem erro de script", () => h.scriptErrors().length === 0);
-  await t.ok("abre na Agenda por padrão", () => $("view-agenda").classList.contains("show"));
+  await t.ok("abre no Hoje por padrão, com a aba Hoje ativa", () => $("view-hoje").classList.contains("show") && qa(".view.show").length === 1 && q('.tab[data-group="hoje"]').classList.contains("active"));
 
-  const views = { agenda: "view-agenda", financeiro: "view-financeiro", notas: "view-notas", lembretes: "view-lembretes" };
+  const views = { hoje: "view-hoje", agenda: "view-agenda", financeiro: "view-financeiro", notas: "view-notas", lembretes: "view-lembretes" };
   for (const [g, v] of Object.entries(views)) {
     await t.ok("aba " + g + " mostra só a própria tela", () => {
       tab(g);

@@ -1,6 +1,6 @@
 # órbita
 
-App pessoal e offline de organização do André: agenda, finanças, compras, notas e lembretes. Um único arquivo `index.html` (HTML + CSS + JS inline, sem dependências), dados no localStorage do aparelho, publicado como PWA pelo GitHub Pages a partir da branch `main`. Interface 100% em português brasileiro.
+App pessoal e offline de organização do André: tela Hoje, agenda, finanças, compras, notas e lembretes. Um único arquivo `index.html` (HTML + CSS + JS inline, sem dependências), dados no localStorage do aparelho, publicado como PWA pelo GitHub Pages a partir da branch `main`. Interface 100% em português brasileiro.
 
 **Este repositório é a única fonte da verdade.** Não edite cópias anexadas em conversas, arquivos antigos ou o que estiver em outra pasta. Se o André mandar um arquivo, compare com o `index.html` daqui antes de usar.
 
@@ -43,13 +43,17 @@ Cada conversa começa do zero e só enxerga este repositório. Este arquivo é a
 - `helpers.boot()` sobe uma instância limpa do app no jsdom (com `url` https, sem isso não existe localStorage) e devolve atalhos: `$`, `q`, `qa`, `click` (lança erro se o elemento não existir), `input`, `change`, `ST()` (estado principal), `FIN()` (financeiro), `shown(id)`, `tab(grupo)`, `finPane(aba)`, `toastText()`, `addMercado`, `novaConta`, `novoLancamento`, `thisMonth(dia)`, `ymd(data)`.
 - Funções declaradas com `function` no app ficam em `window` (ex.: `w.catColor`, `w.buildBackupPayload`).
 - `00-estatico` não sobe o app: sintaxe do JS e do sw.js, travessão em qualquer arquivo de texto, nenhuma dependência externa, consistência do manifest, do cache do service worker e dos links do head, numeração das pendências deste arquivo.
-- `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e confere as sub-abas do Financeiro em 320px (esmaecido na borda, aba tocada visível; captura em `tests/screens-out/320`).
+- `npm run screens` também reprova controle segmentado (`.segmented`, `.fin-subnav`) com opção escondida em 390px e 360px, e em 320px confere a barra de abas (nada cortado) e as sub-abas do Financeiro (esmaecido na borda, aba tocada visível); capturas em `tests/screens-out/320`.
+- `00-estatico` também reprova id repetido no HTML (`$(id)` pegaria o elemento errado sem erro).
 - O jsdom não calcula layout (`scrollWidth`, `offsetLeft` valem 0). Para testar lógica que depende de medida, simule com `Object.defineProperty` no elemento, como em `06-financeiro-base`.
 - Testes devem funcionar em qualquer data. Use datas do mês corrente (`thisMonth`) e evite depender do dia de hoje.
 
 ## Arquitetura e dados
 
-Duas chaves no localStorage, dois estados independentes.
+Duas chaves de dados no localStorage, dois estados independentes, mais duas de apoio que não entram no backup:
+
+- `orbita.meta` {ultimoBackup (ISO), backupAdiadoAte (YYYY-MM-DD)}: `metaLoad()` / `metaSet()`.
+- `orbita.antesImport` {em, principal, financeiro}: cópia dos dados gravada antes de cada importação, para "Desfazer importação" em Ajustes. Some sozinha depois de 30 dias.
 
 **`orbita.v1`** (variável `state`; `save()` é chamado dentro de `renderAll()`):
 - `sections[]` {id, name, collapsed}: seções do mercado
@@ -64,10 +68,12 @@ Duas chaves no localStorage, dois estados independentes.
 **`orbita_financeiro`** (variável `finState`; `finLoad()` / `finSave()`; o financeiro chama `renderFinanceiro()`, não `renderAll()`):
 - `contas[]` {id, nome, instituicao, tipo, origem, saldoInicial, cor, arquivada, criadoEm}
 - `cartoes[]` {id, nome, bandeira, contaPagamentoId, limite, diaFechamento, diaVencimento, cor, arquivado, criadoEm}
-- `transacoes[]` {id, tipo: receita|despesa|ajuste, valor, descricao, categoriaId, data, origemTipo: conta|cartao, origemId, status: realizada|prevista, recorrenteId, parcela: {atual, total, grupoId}}
-- `recorrentes[]` (financeiros) {id, descricao, valor, tipo, categoriaId, origemTipo, origemId, frequencia: mensal|semanal|anual, diaDoMes, diaDaSemana, ativo, proximaData, criadoEm}
-- `categorias[]` {id, nome, cor, icone (emoji), tipo}: 13 padrão, inclui "Ajuste de saldo"
+- `transacoes[]` {id, tipo: receita|despesa|ajuste, valor, descricao, categoriaId, data, origemTipo: conta|cartao, origemId, status: realizada|prevista, recorrenteId, parcela: {atual, total, grupoId}, fatura: {cartaoId, comp} | null}. `fatura` marca o pagamento de fatura.
+- `recorrentes[]` (financeiros) {id, descricao, valor, tipo, categoriaId, origemTipo: conta|cartao (cartão só para despesa), origemId, frequencia: mensal|semanal|anual, diaDoMes, diaDaSemana, ativo, proximaData, criadoEm}
+- `categorias[]` {id, nome, cor, icone (emoji), tipo, orcamento (centavos por mês, 0 = sem limite)}: 13 padrão, inclui "Ajuste de saldo"
 - `investimentos[]` {id, nome, classe, instituicao, valorAplicado, valorAtual, atualizadoEm, criadoEm}
+
+Migração do financeiro em `finMigra(o)` (chamada pelo `finLoad`): orcamento 0, origemTipo conta, e reconhece pagamentos de fatura antigos pela descrição "Fatura " + nome do cartão na conta de pagamento.
 
 Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dateStrOf()`, `parse()`); `esc()` para escapar HTML; o `load()` migra estados antigos dando valor padrão a campos novos (todo campo novo precisa de migração lá). O backup (`buildBackupPayload`) exporta `{app:"orbita", formato:1, exportadoEm, dados:{principal, financeiro}}`; mudar a forma dos dados exige manter a importação de backups antigos funcionando.
 
@@ -75,25 +81,29 @@ Convenções: ids com `uid()`; datas como texto `YYYY-MM-DD` (`todayStr()`, `dat
 
 - Saldo da conta = saldoInicial + lançamentos realizados (receita soma, despesa subtrai, ajuste soma com sinal).
 - Ajuste manual ("o saldo real é X") cria um lançamento `ajuste` com a diferença, sem apagar histórico.
-- Comprometido = despesas previstas em conta até o fim do mês + parcelas de cartão cuja fatura vence até o fim do mês + recorrentes de despesa ativos com próxima data no período. Disponível = saldo total menos comprometido. Investimento não entra no disponível.
+- Comprometido = despesas previstas em conta até o fim do mês + parcelas de cartão cuja fatura vence até o fim do mês + recorrentes de despesa ativos cujo `recVencimento` cai no período (em conta: a próxima data; no cartão: o vencimento da fatura em que a cobrança vai cair). Disponível = saldo total menos comprometido. Investimento não entra no disponível.
 - Cartão: `faturaComp(data, diaFechamento)` define a competência (compra depois do fechamento vai para o mês seguinte); `faturaVenc` dá o vencimento (se o dia de vencimento é menor que o de fechamento, vence no mês seguinte; dia limitado ao último do mês). Limite usado = soma das parcelas previstas do cartão.
 - Parcelamento: N lançamentos previstos em meses seguidos, valor dividido igual com o resto na parcela 1, mesmo `grupoId`. Excluir uma parcela exclui a compra inteira.
-- Pagar fatura: cria UMA despesa realizada na conta de pagamento (data = vencimento) e marca as parcelas daquela competência como realizadas.
-- Recorrente "marcar pago": lança a transação realizada e avança `proximaData`.
-- Excluir conta apaga em cascata cartões pagos por ela, recorrentes e todos os lançamentos ligados (com confirmação).
+- Pagar fatura: cria UMA despesa realizada na conta de pagamento (data = vencimento, `fatura: {cartaoId, comp}`) e marca as parcelas daquela competência como realizadas. Ela entra no saldo da conta, mas fica fora de `txInMonth`, então não conta nos gastos por categoria (donut, barras, orçamento): as compras do cartão já contaram cada uma na sua categoria, pela data da compra.
+- Orçamento: `gastoPorCategoria(ym)` soma as despesas do mês (realizadas e previstas, conta e cartão, sem pagamento de fatura). Até 79% verde, de 80% a 100% laranja, acima de 100% vermelho.
+- Recorrente "marcar pago": em conta, lança a transação realizada; no cartão, lança prevista no cartão (entra na fatura do ciclo e só vira realizada quando a fatura é paga). Nos dois casos avança `proximaData`.
+- Excluir conta apaga em cascata cartões pagos por ela, recorrentes (da conta e desses cartões) e todos os lançamentos ligados (com confirmação). Excluir cartão apaga as compras, parcelas e recorrentes dele.
 
 ## Funcionalidades por módulo
 
+- **Hoje** (primeira aba, abre por padrão): data por extenso, busca no app inteiro e cartões: aviso de dados (falha ao salvar ou backup atrasado), agenda do dia, lembretes de hoje e atrasados (concluir com Desfazer), "A pagar em 7 dias" (faturas, recorrentes de despesa e despesas previstas em conta, atrasados incluídos), orçamento a partir de 80% e contagem de compras. Tocar num item abre o sheet dele por cima do Hoje; "abrir" leva para a aba. Redesenha em `renderAll`, `renderFinanceiro` e ao voltar para o app (`visibilitychange`).
+- **Busca** (no Hoje, a partir de 2 caracteres, sem acento/maiúscula via `mercNorm`): notas, agenda, lembretes, compras (mercado, varejo, recorrentes), lançamentos e financeiro (contas, cartões, recorrentes, investimentos). Até 6 por grupo. `abrirItem(k,id)` abre o item.
 - **Compras** (Mercado, Varejo, Recorrentes): seções com arrastar, recolher e autocomplete; seções vazias ou com tudo marcado descem para o fim. Anti-duplicado em toda a lista (sem diferença de acento ou maiúscula): adicionar algo que já existe desmarca o existente e avisa, nunca duplica. Categoria automática offline pelo dicionário `MERC_DICT` (vence a palavra-chave mais longa: "leite condensado" vai para Doces, não Proteína); opção "✨ Automático" no seletor; o que não reconhece vai para "Outros"; cria a seção se não existir (sinônimos em `MERC_ALIASES`). Tocar no item abre a edição (nome, quantidade, seção), sem permitir renomear para um nome que já existe.
-- **Notas**: composer, fixar, cores pastel, pastas (chips e arrastar), copiar com um toque, listas numeradas automáticas, busca por título e conteúdo sem diferença de acento.
+- **Notas**: excluir sai na hora e o aviso oferece Desfazer por 6 s (`excluirNota`, volta na mesma posição); composer, fixar, cores pastel, pastas (chips e arrastar), copiar com um toque, listas numeradas automáticas, busca por título e conteúdo sem diferença de acento.
 - **Agenda**: visões Mês, Semana e Dia (semana e dia no estilo Google, faixa de dia inteiro fixa, colunas com `minmax(0,1fr)` para não alargar, eventos sobrepostos lado a lado via `layoutColumns`); categorias gerenciáveis; destaque do dia por evento (`ev.highlight`, na cor da categoria; vários destaques viram pizza em conic-gradient); repetição; 3 alertas; seletor de hora 24h próprio (dois selects, passos de 5 min).
 - **Lembretes**: estilo iPhone, importância 1 a 5 com bandeira, data e hora opcionais, 3 alertas (alerta sem hora assume 12:00), concluídos recolhíveis, ordenar por data ou importância só na visualização (arrastar desliga a ordenação).
-- **Financeiro**: cabeçalho sempre visível (Disponibilidade real, Saldo total, Comprometido, olho que troca valores por ••••). Sub-abas num controle segmentado (`#fin-nav` dentro de `.fin-subnav-box`) que cabe inteiro a partir de ~345px; mais estreito que isso, rola e `finNavFit` esmaece a borda do lado onde há mais, e tocar numa aba a traz para a tela. Abas: Resumo (contas e lançamentos), Cartões (visual de cartão, limite, fatura aberta, pagar; lançamento no "+" com origem conta ou cartão e parcelas), Recorrentes (marcar pago, pausar, total mensal de fixos), Gráficos (donuts de despesa e receita por categoria, barras de 6 meses, navegação por mês), Investir (rentabilidade em R$ e %, donut por classe).
-- **Transversal**: aviso (`toast`), confirmação antes de excluir conta, cartão e nota (`askConfirm`), botão X colocado automaticamente em todo `.scrim > .sheet` (sheets novos ganham X sozinhos), engrenagem na barra de abas abre Ajustes com Exportar e Importar dados.
+- **Financeiro**: cabeçalho sempre visível (Disponibilidade real, Saldo total, Comprometido, olho que troca valores por ••••). Sub-abas num controle segmentado (`#fin-nav` dentro de `.fin-subnav-box`) que cabe inteiro a partir de ~345px; mais estreito que isso, rola e `finNavFit` esmaece a borda do lado onde há mais, e tocar numa aba a traz para a tela. Abas: Resumo (contas, orçamento do mês e lançamentos; "Limites" abre o editor de orçamento por categoria), Cartões (visual de cartão, limite, fatura aberta, pagar; lançamento no "+" com origem conta ou cartão e parcelas), Recorrentes (conta ou cartão de crédito, marcar pago, pausar, total mensal de fixos), Gráficos (donuts de despesa e receita por categoria, barras de 6 meses, navegação por mês), Investir (rentabilidade em R$ e %, donut por classe).
+- **Proteção dos dados**: `save()` e `finSave()` avisam quando o aparelho recusa gravar (`falhaAoSalvar`, um aviso por sequência de falhas, por cima do aviso da ação, e alerta no Hoje até voltar a gravar). Exportar registra o último backup; o Hoje lembra depois de 14 dias sem backup (`BACKUP_DIAS`, "Lembrar em 3 dias" adia). Importar guarda a cópia de antes e não importa se não conseguir guardá-la; se gravar o importado falhar, regrava os dados atuais. No boot, pede armazenamento persistente (`navigator.storage.persist`) e Ajustes mostra o resultado.
+- **Transversal**: aviso (`toast(msg, {label, fn})`, com botão de ação opcional por 6 s), confirmação antes de excluir conta e cartão (`askConfirm`), botão X colocado automaticamente em todo `.scrim > .sheet` (sheets novos ganham X sozinhos), engrenagem na barra de abas abre Ajustes com Exportar e Importar dados.
 
 ## Identidade visual
 
-Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407770` (--green, cor principal), laranja `#fb7e00` (--orange, destaque), vermelho `#c0492f`, tinta `#243029`. Georgia (--font-display) nos títulos, system-ui (--font-ui) no resto. Raio 14px, sombras suaves. Barra de abas embaixo (Agenda, Financeiro, Compras, Notas, Lembretes e engrenagem), modais em bottom sheet, chips e controles segmentados. Sem emoji na interface, exceto ícones das categorias financeiras e o "✨ Automático". Tudo novo segue esses tokens e precisa caber em 360px de largura.
+Tokens no `:root`: fundo creme `#fbf5e9` (--bg), superfície branca, verde `#407770` (--green, cor principal), laranja `#fb7e00` (--orange, destaque), vermelho `#c0492f`, tinta `#243029`. Georgia (--font-display) nos títulos, system-ui (--font-ui) no resto. Raio 14px, sombras suaves. Barra de abas embaixo (Hoje, Agenda, Financeiro, Compras, Notas, Lembretes e engrenagem; abaixo de 340px a fonte cai para 10px), modais em bottom sheet, chips e controles segmentados. Sem emoji na interface, exceto ícones das categorias financeiras e o "✨ Automático". Tudo novo segue esses tokens e precisa caber em 360px de largura.
 
 ## PWA e publicação
 
@@ -109,13 +119,13 @@ Número fixo, nunca renumerar (ver Memória do projeto). Próximo número livre:
 
 ### Abertas
 
-1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Decidir com o André entre aviso local com app aberto e push de verdade.
-2. **Recorrente financeiro pago no cartão**: hoje recorrentes só debitam de conta.
+1. **Notificações** (próximo passo grande, não iniciado): alertas de eventos e lembretes hoje são só dados. No iPhone, notificação web exige o PWA instalado (iOS 16.4+), e disparar com o app fechado exigiria servidor, o que vai contra o app sem servidor. Em 2026-12-02 o André descartou por ora a exportação para o Calendário (.ics): quer testar outras possibilidades e decidir com calma. Levar opções com prós e contras antes de implementar.
 3. **Dicionário de categorias**: cresce com o uso; quando algo cair em "Outros" com frequência, adicionar ao `MERC_DICT` (e um caso no teste de compras).
 5. Descartado por enquanto: modo escuro e sincronização entre aparelhos (exigiria servidor).
 
 ### Resolvidas
 
+2. **Recorrente financeiro pago no cartão** (resolvida em 2026-12-02): recorrente de despesa pode ter origem cartão; "marcar pago" lança prevista na fatura e o comprometido usa o vencimento da fatura.
 4. **Sub-abas do Financeiro em telas estreitas** (resolvida em 2026-12-01): viraram controle segmentado que cabe inteiro a partir de ~345px (antes escondiam 97px de opções já em 390px); abaixo disso, esmaecido na borda e a aba tocada entra na tela.
 
 ## Como o André trabalha
@@ -126,5 +136,6 @@ Português do Brasil, direto, sem enrolação, sem travessão. Ele testa no iPho
 
 Uma linha por publicação, mais recente primeiro.
 
+- 2026-12-02: tela Hoje (primeira aba) com busca no app inteiro, orçamento por categoria, recorrente no cartão (pendência 2), proteção dos dados (aviso de falha ao salvar, lembrete de backup, cópia e Desfazer na importação, armazenamento persistente) e Desfazer ao excluir nota. Corrigidos: pagamento de fatura contado duas vezes nos gráficos e id repetido que trocava o título do sheet de recorrente.
 - 2026-12-01: sub-abas do Financeiro cabem inteiras na tela (pendência 4). CLAUDE.md ganha a seção Memória do projeto, pendências com número fixo checado no `00-estatico` e este registro.
 - 2026-12-01: testes automatizados (`npm test`, `npm run screens`), CLAUDE.md e correção de layout em telas estreitas.
